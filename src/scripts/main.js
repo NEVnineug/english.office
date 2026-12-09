@@ -1,0 +1,330 @@
+/* English Office — інтерактивність сайту (без залежностей) */
+(() => {
+  'use strict';
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CONFIG = window.EO_CONFIG || {};
+
+  /* ------------------------------------------------ header */
+  const header = $('[data-header]');
+  const onScroll = () => {
+    const y = window.scrollY;
+    header?.classList.toggle('is-scrolled', y > 8);
+    mobileBar?.classList.toggle('is-visible', y > 520 && !leadInView && !menuOpen);
+  };
+
+  /* ------------------------------------------------ mobile menu */
+  const burger = $('[data-burger]');
+  const menu = $('[data-mobile-menu]');
+  let menuOpen = false;
+  const setMenu = (open) => {
+    menuOpen = open;
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Закрити меню' : 'Відкрити меню');
+    menu.hidden = !open;
+    document.body.classList.toggle('menu-open', open);
+    if (open) menu.querySelector('a, button')?.focus({ preventScroll: true });
+    onScroll();
+  };
+  burger?.addEventListener('click', () => setMenu(!menuOpen));
+  menu?.addEventListener('click', (e) => { if (e.target.closest('a, [data-lead]')) setMenu(false); });
+  window.addEventListener('resize', () => { if (menuOpen && window.innerWidth > 1024) setMenu(false); });
+
+  /* ------------------------------------------------ dropdown */
+  $$('[data-dd]').forEach((dd) => {
+    const trigger = $('.nav__trigger', dd);
+    let timer;
+    const set = (open) => { dd.classList.toggle('is-open', open); trigger.setAttribute('aria-expanded', String(open)); };
+    trigger.addEventListener('click', () => set(!dd.classList.contains('is-open')));
+    dd.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(timer); set(true); } });
+    dd.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') timer = setTimeout(() => set(false), 160); });
+    dd.addEventListener('focusout', (e) => { if (!dd.contains(e.relatedTarget)) set(false); });
+    document.addEventListener('click', (e) => { if (!dd.contains(e.target)) set(false); });
+    dd.addEventListener('keydown', (e) => {
+      const links = $$('.dropdown__link', dd);
+      const i = links.indexOf(document.activeElement);
+      if (e.key === 'Escape') { set(false); trigger.focus(); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); set(true); links[Math.min(i + 1, links.length - 1)].focus(); }
+      if (e.key === 'ArrowUp' && i > -1) { e.preventDefault(); (i === 0 ? trigger : links[i - 1]).focus(); }
+    });
+  });
+
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuOpen) { setMenu(false); burger.focus(); } });
+
+  /* ------------------------------------------------ modal (lead form) */
+  const modal = $('[data-modal]');
+  const modalTitle = $('#modal-title');
+  const openLead = (btn) => {
+    if (!modal) return;
+    const title = btn.dataset.lead || 'Запис на демо-урок';
+    const form = $('form', modal);
+    modalTitle.textContent = title;
+    form.elements.request.value = title;
+    form.elements.source.value = btn.dataset.source || '';
+    form.elements.note.value = btn.dataset.note || '';
+    resetForm(form);
+    if (typeof modal.showModal === 'function') modal.showModal();
+    else modal.setAttribute('open', '');
+    setTimeout(() => form.querySelector('input:not([type=hidden]):not([tabindex="-1"])')?.focus(), 60);
+  };
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-lead]');
+    if (btn) { e.preventDefault(); openLead(btn); }
+  });
+  $('[data-modal-close]')?.addEventListener('click', () => modal.close());
+  modal?.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
+
+  /* ------------------------------------------------ forms */
+  const digits = (v) => v.replace(/\D/g, '');
+  const formatPhone = (raw) => {
+    let d = digits(raw);
+    if (!d) return '';
+    if (d.startsWith('0')) d = '38' + d;
+    else if (d.startsWith('8') && !d.startsWith('38')) d = '3' + d;
+    else if (!d.startsWith('38')) d = '380' + d;
+    d = d.slice(0, 12);
+    const p = [d.slice(0, 2), d.slice(2, 5), d.slice(5, 8), d.slice(8, 10), d.slice(10, 12)];
+    let out = '+' + p[0];
+    if (p[1]) out += ' (' + p[1];
+    if (p[1].length === 3) out += ')';
+    if (p[2]) out += ' ' + p[2];
+    if (p[3]) out += ' ' + p[3];
+    if (p[4]) out += ' ' + p[4];
+    return out;
+  };
+
+  const rules = {
+    name: (v) => (v.trim().length >= 2 ? '' : 'Вкажіть, будь ласка, ім’я'),
+    phone: (v) => (/^380\d{9}$/.test(digits(v)) ? '' : 'Вкажіть номер у форматі +38 (0XX) XXX XX XX'),
+    email: (v) => (!v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Перевірте адресу e-mail'),
+  };
+
+  const setError = (input, msg) => {
+    const field = input.closest('.field');
+    const err = field?.querySelector('.field__error');
+    field?.classList.toggle('is-invalid', !!msg);
+    input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if (err) {
+      err.textContent = msg;
+      if (msg) input.setAttribute('aria-describedby', err.id); else input.removeAttribute('aria-describedby');
+    }
+    return !msg;
+  };
+  const validate = (input) => (rules[input.name] ? setError(input, rules[input.name](input.value)) : true);
+
+  function resetForm(form) {
+    form.reset();
+    $$('.field', form).forEach((f) => f.classList.remove('is-invalid'));
+    $$('.field__error', form).forEach((e) => (e.textContent = ''));
+    $$('input', form).forEach((i) => i.removeAttribute('aria-invalid'));
+    const status = $('.lead-form__status', form);
+    status.textContent = '';
+    status.classList.remove('is-error');
+  }
+
+  const utm = (() => {
+    const p = new URLSearchParams(location.search);
+    const o = {};
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'].forEach((k) => p.get(k) && (o[k] = p.get(k)));
+    try {
+      if (Object.keys(o).length) sessionStorage.setItem('eo_utm', JSON.stringify(o));
+      return Object.keys(o).length ? o : JSON.parse(sessionStorage.getItem('eo_utm') || '{}');
+    } catch { return o; }
+  })();
+
+  $$('[data-lead-form]').forEach((form) => {
+    const phone = form.elements.phone;
+    phone?.addEventListener('focus', () => { if (!phone.value) phone.value = '+38 (0'; });
+    phone?.addEventListener('blur', () => { if (digits(phone.value).length <= 3) phone.value = ''; });
+    phone?.addEventListener('input', (e) => {
+      const deleting = e.inputType && e.inputType.startsWith('delete');
+      if (!deleting) phone.value = formatPhone(phone.value);
+    });
+
+    $$('input', form).forEach((input) => {
+      input.addEventListener('blur', () => { if (input.value) validate(input); });
+      input.addEventListener('input', () => { if (input.closest('.field')?.classList.contains('is-invalid')) validate(input); });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = $('.lead-form__status', form);
+      const btn = $('button[type=submit]', form);
+      const inputs = $$('input', form).filter((i) => rules[i.name]);
+      const ok = inputs.map(validate).every(Boolean);
+      if (!ok) {
+        inputs.find((i) => i.getAttribute('aria-invalid') === 'true')?.focus();
+        return;
+      }
+      if (form.elements.website?.value) return; // honeypot
+
+      const data = Object.fromEntries(new FormData(form).entries());
+      delete data.website;
+      Object.assign(data, utm, { page: location.pathname, created: new Date().toISOString() });
+
+      btn.setAttribute('aria-busy', 'true');
+      status.classList.remove('is-error');
+      status.textContent = 'Надсилаємо…';
+      try {
+        if (CONFIG.formEndpoint) {
+          const res = await fetch(CONFIG.formEndpoint, {
+            method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data),
+          });
+          if (!res.ok) throw new Error(String(res.status));
+        } else {
+          // Демо-режим: бекенд не налаштований (див. README). Зберігаємо заявку локально.
+          const list = JSON.parse(localStorage.getItem('eo_leads') || '[]');
+          list.push(data);
+          localStorage.setItem('eo_leads', JSON.stringify(list));
+          await new Promise((r) => setTimeout(r, 500));
+        }
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'lead_submit', lead_request: data.request, lead_source: data.source });
+        location.href = 'thanks.html';
+      } catch (err) {
+        status.classList.add('is-error');
+        status.innerHTML = 'Не вдалося надіслати заявку. Спробуйте ще раз або зателефонуйте: <a href="tel:+380675632409">+38 (067) 563 24 09</a>';
+      } finally {
+        btn.removeAttribute('aria-busy');
+      }
+    });
+  });
+
+  /* ------------------------------------------------ pricing configurator */
+  $$('[data-pricing]').forEach((root) => {
+    const cards = $('[data-pricing-cards]', root);
+    const custom = $('[data-pricing-custom]', root);
+    const summary = $('[data-pricing-summary]', root);
+    const note = $('[data-pricing-note]', root);
+    const customCta = $('[data-pricing-cta]', root);
+    const labelOf = (name) => {
+      const input = root.querySelector(`input[name="${name}"]:checked`);
+      return input?.nextElementSibling.textContent.trim();
+    };
+    const update = () => {
+      const v = (n) => root.querySelector(`input[name="${n}"]:checked`)?.value;
+      const known = v('teacher') === 'local' && v('format') === 'ind50' && v('program') === 'general';
+      cards.hidden = !known;
+      note.hidden = !known;
+      custom.hidden = known;
+      if (!known) {
+        const text = [labelOf('teacher'), labelOf('format'), labelOf('program')].join(' · ');
+        summary.textContent = text;
+        customCta.dataset.note = `Параметри: ${text}`;
+      }
+    };
+    root.addEventListener('change', update);
+    update();
+  });
+
+  /* ------------------------------------------------ reveal on scroll + counters */
+  const animateCount = (el) => {
+    const end = Number(el.dataset.count);
+    if (reduceMotion || !end) return;
+    const dur = 1100;
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / dur);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    el.textContent = '0';
+    requestAnimationFrame(step);
+  };
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('is-in');
+        io.unobserve(en.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    $$('.reveal').forEach((el) => io.observe(el));
+
+    const so = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        $$('[data-count]', en.target).forEach(animateCount);
+        so.unobserve(en.target);
+      });
+    }, { threshold: 0.3 });
+    $$('[data-stats]').forEach((el) => so.observe(el));
+  } else {
+    $$('.reveal').forEach((el) => el.classList.add('is-in'));
+  }
+
+  /* ------------------------------------------------ mobile CTA bar */
+  const mobileBar = $('[data-mobile-bar]');
+  let leadInView = false;
+  if ('IntersectionObserver' in window) {
+    const targets = $$('.lead, .site-footer');
+    const visible = new Set();
+    const lo = new IntersectionObserver((entries) => {
+      entries.forEach((en) => (en.isIntersecting ? visible.add(en.target) : visible.delete(en.target)));
+      leadInView = visible.size > 0;
+      onScroll();
+    });
+    targets.forEach((t) => lo.observe(t));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ------------------------------------------------ promo countdown */
+  $$('[data-promo-days]').forEach((el) => {
+    const now = new Date();
+    const end = new Date(now.getFullYear(), 11, 31, 23, 59, 59);
+    const days = Math.ceil((end - now) / 864e5);
+    if (days < 1 || days > 45) return;
+    const n = days % 100;
+    const n1 = days % 10;
+    const word = n > 10 && n < 20 ? 'днів' : n1 === 1 ? 'день' : n1 > 1 && n1 < 5 ? 'дні' : 'днів';
+    el.textContent = ` · залишилось ${days} ${word}`;
+  });
+
+  /* ------------------------------------------------ video facade */
+  $$('[data-video]').forEach((box) => {
+    $('.video__btn', box)?.addEventListener('click', () => {
+      const id = box.dataset.video;
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+      iframe.title = 'Відео English Office: методика таблиць';
+      iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      box.replaceChildren(iframe);
+    });
+  });
+
+  /* ------------------------------------------------ collapsible text */
+  $$('[data-collapse-toggle]').forEach((btn) => {
+    const target = document.getElementById(btn.getAttribute('aria-controls'));
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      target.classList.toggle('is-open', open);
+      btn.querySelector('span').textContent = open ? 'Згорнути' : 'Читати ще';
+    });
+  });
+
+  /* ------------------------------------------------ horizontal scroll (кейси) */
+  $$('[data-scroll-track]').forEach((track) => {
+    const name = track.dataset.scrollTrack;
+    const btns = $$(`[data-scroll="${name}"]`);
+    const sync = () => {
+      const overflow = track.scrollWidth - track.clientWidth > 4;
+      btns.forEach((b) => (b.closest('.cases__nav').hidden = !overflow));
+      if (!overflow) return;
+      btns[0].disabled = track.scrollLeft < 4;
+      btns[1].disabled = track.scrollLeft > track.scrollWidth - track.clientWidth - 4;
+    };
+    btns.forEach((b) => b.addEventListener('click', () => {
+      const card = track.firstElementChild;
+      track.scrollBy({ left: Number(b.dataset.dir) * (card.offsetWidth + 12), behavior: reduceMotion ? 'auto' : 'smooth' });
+    }));
+    track.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+  });
+})();

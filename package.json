@@ -1,0 +1,13 @@
+{
+  "name": "english-office-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "English Office — редизайн сайту: корпоративна англійська",
+  "type": "module",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "serve": "node tools/serve.mjs",
+    "check": "node tools/check.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

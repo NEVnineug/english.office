@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://englishoffice.com.ua/sitemap.xml
