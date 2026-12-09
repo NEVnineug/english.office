@@ -572,6 +572,7 @@ export function teacherShowcase(slugs = SHOWCASE, { labelledby = 'teachers-title
         <div class="tshow__side">
           <div class="tshow__media">${img(t.img, teacherAlt(t), 480, 382)}</div>
           <div class="tshow__level"><span>Рівень англійської</span><ol class="lvl lvl--sm" aria-label="Рівень викладача за шкалою CEFR">${LEVELS.map((l) => `<li${l === t.level ? ' class="is-on" aria-current="true"' : ''}>${l}</li>`).join('')}</ol></div>
+          <a class="btn btn--ghost btn--block tshow__profile" href="teachers.html#${esc(t.slug)}"><span>Повний профіль</span>${icon('arrow-right', 'icon icon--sm')}</a>
         </div>
         <div class="tshow__body">
           <h3 class="tshow__name">${esc(t.name)}</h3>
@@ -580,7 +581,6 @@ export function teacherShowcase(slugs = SHOWCASE, { labelledby = 'teachers-title
           ${shown.length ? `<ul class="tshow__chips" aria-label="Що викладає">${shown.map((x) => `<li>${esc(x)}</li>`).join('')}${rest > 0 ? `<li class="more">+${rest}</li>` : ''}</ul>` : ''}
           <div class="tshow__actions">
             ${cta('Записатися до викладача', { title: 'Запис на демо-урок', source: 'home-teacher', note: `Бажаний викладач: ${t.name} (${t.slug})`, cls: 'btn--primary' })}
-            <a class="link-more" href="teachers.html#${esc(t.slug)}">Повний профіль ${icon('arrow-right', 'icon icon--sm')}</a>
           </div>
         </div>
       </article>`,

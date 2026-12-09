@@ -199,8 +199,8 @@ ${casesSection(findBlock(loadPage('corporate'), 'cases'), { title: 'Наші к�
         </div>
         <ul class="tteam__adv tteam__adv--col reveal" style="--d:160ms">${TEACHER_ADV.map(([ic, t]) => `<li>${icon(ic, 'icon icon--sm')}<span>${t}</span></li>`).join('')}</ul>
         <div class="teachers__actions reveal" style="--d:200ms">
-          ${cta('Підібрати викладача', { title: 'Підібрати викладача', source: 'teachers', cls: 'btn--primary btn--lg' })}
-          <a class="link-more" href="teachers.html">Усі ${TEACHERS.length} викладачів ${icon('arrow-right', 'icon icon--sm')}</a>
+          ${cta('Підібрати викладача', { title: 'Підібрати викладача', source: 'teachers', cls: 'btn--primary' })}
+          <a class="btn btn--ghost" href="teachers.html"><span>Усі ${TEACHERS.length} викладачів</span></a>
         </div>
       </aside>
     </div>

@@ -628,7 +628,11 @@ body.menu-open { overflow: hidden; }
 .teachers__layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
 .teachers__side { display: grid; gap: 22px; justify-items: start; min-width: 0; }
 .teachers__side .method { grid-template-columns: 1fr; }
-.teachers__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+.teachers__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.teachers__actions .btn { font-size: .94rem; gap: 10px; }
+.teachers__actions .btn:not(.btn--ghost) { padding-left: 22px; }
+.teachers__actions .btn .btn__icon { width: 36px; height: 36px; }
+.teachers__actions .btn--ghost { padding: 8px 22px; }
 /* вітрина викладачів: аватари-вкладки + велика картка обраного */
 .tabs--avatars .tabs__list { gap: 6px; padding: 6px; max-width: 100%; margin-bottom: 14px; }
 .tabs--avatars .tabs__tab { position: relative; min-height: 0; padding: 0; gap: 0; border-radius: var(--r-pill); }
@@ -642,6 +646,7 @@ body.menu-open { overflow: hidden; }
 .tshow__side { display: grid; gap: 10px; align-content: start; }
 .tshow__media { overflow: hidden; border-radius: var(--r-md); background: #fff; }
 .tshow__media img { display: block; width: 100%; height: auto; aspect-ratio: 480 / 382; object-fit: cover; }
+.tshow__profile { justify-content: space-between; }
 .tshow__level { display: grid; gap: 8px; padding: 14px; border-radius: var(--r-md); background: #fff; font-size: var(--fs-xs); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .tshow__body { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: clamp(6px, 1vw, 14px) clamp(4px, 1vw, 12px) clamp(6px, 1vw, 14px) 0; min-width: 0; }
 .tshow__name { font-size: clamp(1.7rem, 1.3rem + 1.2vw, 2.4rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.05; }
