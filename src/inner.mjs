@@ -9,6 +9,7 @@ import {
   numbersSection, teachersSection, teacherProfile, casesSection, videosSection, examTypesSection,
   faqSection, faqLd, longText, tabsUi, programSection,
 } from './sections.mjs';
+import { doodle } from './doodles.mjs';
 
 /* ------------------------------------------------------------------ helpers */
 const firstSentence = (html) => {
@@ -58,7 +59,7 @@ const crumbsLd = (path, name) => ({
 });
 
 /* ------------------------------------------------------------------ hero */
-function heroInner({ crumb, eyebrow = '', title, lead = '', chips = [], chipsLabel = '', promo = null, price = null, priceHref = '', primary = 'Запис на демо-урок', primaryTitle = 'Запис на демо-урок', source, aside = '', secondary = 'phone' }) {
+function heroInner({ crumb, eyebrow = '', title, lead = '', chips = [], chipsLabel = '', promo = null, price = null, priceHref = '', primary = 'Запис на демо-урок', primaryTitle = 'Запис на демо-урок', source, aside = '', secondary = 'phone', art = '' }) {
   const long = stripTags(title).length > 46;
   const promoBtn = promo && promo.desc ? `
       <button type="button" class="promo" data-lead="${esc(primaryTitle)}" data-source="${esc(source)}-promo" data-note="Акція: ${esc(clean(promo.title))} — ${esc(clean(promo.desc))}">
@@ -71,6 +72,7 @@ function heroInner({ crumb, eyebrow = '', title, lead = '', chips = [], chipsLab
       </button>` : '';
   const priceCard = price ? `
       <a class="hero-price" href="${priceHref}">
+        ${art ? doodle(art, { cls: 'hero-price__art', delay: 350 }) : ''}
         <span class="hero-price__k">Вартість навчання</span>
         <span class="hero-price__v">від <strong>${price.v}</strong> ${esc(price.cur)} / урок</span>
         <span class="hero-price__link">Переглянути тарифи ${icon('arrow-right', 'icon icon--sm')}</span>
@@ -133,7 +135,7 @@ function composePage(name, cfg) {
   body.push(heroInner({
     crumb: cfg.crumb, eyebrow, title: h1.text, lead,
     chips: linkTabs ? linkTabs.links : [], chipsLabel: cfg.chipsLabel || '',
-    promo: ads, price: priceB ? minPrice(priceB.data) : null, priceHref: `#${priceId}`,
+    promo: ads, price: priceB ? minPrice(priceB.data) : null, priceHref: `#${priceId}`, art: cfg.art,
     primary: cfg.primary || 'Запис на демо-урок', primaryTitle: cfg.primaryTitle || 'Запис на демо-урок', source: cfg.source,
   }));
 
@@ -246,16 +248,16 @@ function linksSection(s, title) {
 }
 
 const COURSES = {
-  'poland.html': { name: 'poland', crumb: 'Корпоративна англійська у Польщі', chipsLabel: 'Також для компаній', source: 'poland', audience: 'b2b', leadFrom: 'intro', primary: 'Замовити консультацію', primaryTitle: 'Замовити консультацію' },
-  'europe.html': { name: 'europe', crumb: 'Корпоративна англійська в Європі', chipsLabel: 'Також для компаній', source: 'europe', audience: 'b2b', leadFrom: 'intro', primary: 'Замовити консультацію', primaryTitle: 'Замовити консультацію' },
-  'general.html': { name: 'general', crumb: 'Загальний курс', chipsLabel: 'Програми за рівнем', source: 'general' },
-  'business.html': { name: 'business', crumb: 'Бізнес курс', chipsLabel: 'Програми', source: 'business' },
-  'exams.html': { name: 'exams', crumb: 'Іспити', chipsLabel: 'Підготовка до іспитів', source: 'exams' },
-  'kids.html': { name: 'kids', crumb: 'Для школярів', chipsLabel: 'Програми', source: 'kids' },
-  'speaking.html': { name: 'speaking', crumb: 'Speaking-курс', source: 'speaking', rows: 'program' },
-  'study-poland.html': { name: 'study-poland', crumb: 'Навчання у Польщі', chipsLabel: 'Програми', source: 'study-poland' },
-  'study-europe.html': { name: 'study-europe', crumb: 'Навчання у Європі', chipsLabel: 'Програми', source: 'study-europe' },
-  'gift.html': { name: 'gift', crumb: 'Подаруй англійську', source: 'gift', primary: 'Замовити сертифікат', primaryTitle: 'Подарунковий сертифікат', leadTitle: 'Замовити подарунковий сертифікат' },
+  'poland.html': { name: 'poland', art: 'briefcase', crumb: 'Корпоративна англійська у Польщі', chipsLabel: 'Також для компаній', source: 'poland', audience: 'b2b', leadFrom: 'intro', primary: 'Замовити консультацію', primaryTitle: 'Замовити консультацію' },
+  'europe.html': { name: 'europe', art: 'briefcase', crumb: 'Корпоративна англійська в Європі', chipsLabel: 'Також для компаній', source: 'europe', audience: 'b2b', leadFrom: 'intro', primary: 'Замовити консультацію', primaryTitle: 'Замовити консультацію' },
+  'general.html': { name: 'general', art: 'notebook', crumb: 'Загальний курс', chipsLabel: 'Програми за рівнем', source: 'general' },
+  'business.html': { name: 'business', art: 'briefcase', crumb: 'Бізнес курс', chipsLabel: 'Програми', source: 'business' },
+  'exams.html': { name: 'exams', art: 'cap', crumb: 'Іспити', chipsLabel: 'Підготовка до іспитів', source: 'exams' },
+  'kids.html': { name: 'kids', art: 'backpack', crumb: 'Для школярів', chipsLabel: 'Програми', source: 'kids' },
+  'speaking.html': { name: 'speaking', art: 'speech', crumb: 'Speaking-курс', source: 'speaking', rows: 'program' },
+  'study-poland.html': { name: 'study-poland', art: 'globe', crumb: 'Навчання у Польщі', chipsLabel: 'Програми', source: 'study-poland' },
+  'study-europe.html': { name: 'study-europe', art: 'globe', crumb: 'Навчання у Європі', chipsLabel: 'Програми', source: 'study-europe' },
+  'gift.html': { name: 'gift', art: 'gift', crumb: 'Подаруй англійську', source: 'gift', primary: 'Замовити сертифікат', primaryTitle: 'Подарунковий сертифікат', leadTitle: 'Замовити подарунковий сертифікат' },
 };
 
 /* ------------------------------------------------------------------ packages (testing, trainings) */
@@ -326,6 +328,7 @@ function packagesPage(name, cfg) {
   const aside = `
   <div class="hero-stack">
     <a class="hero-price" href="#${pkId}">
+      ${cfg.art ? doodle(cfg.art, { cls: 'hero-price__art', delay: 350 }) : ''}
       <span class="hero-price__k">${cfg.priceK}</span>
       <span class="hero-price__v">${cfg.priceV(priceVals)}</span>
       <span class="hero-price__link">Порівняти формати ${icon('arrow-right', 'icon icon--sm')}</span>
@@ -362,7 +365,7 @@ function pricingPage() {
   }));
   const allMin = blocks.map((b) => minPrice(b.price)).sort((a, b) => a.v - b.v)[0];
   const html = `
-${heroInner({ crumb: 'Вартість', eyebrow: 'Студентам', title: 'Вартість навчання', lead: esc(lead), price: allMin, priceHref: '#directions', source: 'pricing' })}
+${heroInner({ crumb: 'Вартість', eyebrow: 'Студентам', title: 'Вартість навчання', lead: esc(lead), price: allMin, priceHref: '#directions', source: 'pricing', art: 'tag' })}
 ${whyBand(benefits, { title: 'Що входить у навчання' })}
 <section class="section" id="directions" aria-labelledby="dir-title">
   <div class="container">
@@ -601,13 +604,13 @@ export function innerPages() {
   const pages = {};
   for (const [path, cfg] of Object.entries(COURSES)) pages[path] = composePage(cfg.name, { ...cfg, path });
   pages['testing.html'] = packagesPage('testing', {
-    path: 'testing.html', crumb: 'Тестування співробітників', source: 'testing', request: 'Тестування співробітників',
+    path: 'testing.html', art: 'checklist', crumb: 'Тестування співробітників', source: 'testing', request: 'Тестування співробітників',
     packagesTitle: 'Формати тестування', packagesSub: 'Від безкоштовного зрізу граматики до повної оцінки всіх навичок зі Speaking.',
     priceK: 'Тестування Basic', priceV: () => '<strong class="is-word">Безкоштовно</strong>',
     leadTitle: 'Записати команду на тестування', leadSub: 'Залиште заявку і ми підберемо оптимальний формат тестування саме для вас!',
   });
   pages['trainings.html'] = packagesPage('trainings', {
-    path: 'trainings.html', crumb: 'Корпоративні тренінги', source: 'trainings', request: 'Корпоративний тренінг',
+    path: 'trainings.html', art: 'board', crumb: 'Корпоративні тренінги', source: 'trainings', request: 'Корпоративний тренінг',
     packagesTitle: 'Тренінги для команд', packagesSub: 'Тривалість кожного воркшопу — 2 години: ділове листування, переговори та презентації англійською.',
     priceK: 'Воркшоп · 2 години', priceV: (v) => `від <strong>${Math.min(...v)}</strong> грн`,
     leadTitle: 'Замовити тренінг для команди', leadSub: 'Залиште заявку — менеджер підготує кастомізовану під ваш запит комерційну пропозицію.',

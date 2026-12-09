@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { icon } from './icons.mjs';
 import { SITE } from './content.mjs';
 import { esc, img, cta, clean, stripTags } from './lib.mjs';
+import { doodle } from './doodles.mjs';
 
 /* ------------------------------------------------------------------ data */
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
@@ -219,14 +220,26 @@ export function stepsSection(items, { title = 'Як почати навчанн�
 </section>`;
 }
 
+// «Що ви отримаєте» / «Після курсу» — рівний ряд карток; фраза до « — » стає заголовком картки.
 export function checksSection(items, { title, id = nextId('checks') } = {}) {
+  const n = items.length;
+  const card = (it, i) => {
+    const text = stripTags(rich(it.html)).replace(/\s+/g, ' ').trim();
+    const [lead, ...rest] = (it.title ? [clean(it.title), text] : text.split(/\s+—\s+/));
+    const body = rest.join(' — ');
+    const short = !body && lead.length < 48;
+    return `
+      <li class="check-card${short ? ' check-card--short' : ''}${!body && lead.length > 90 ? ' check-card--long' : ''} reveal" style="--d:${i * 80}ms">
+        <span class="check-card__top" aria-hidden="true"><span class="checks__ic">${icon('check', 'icon icon--sm')}</span><span class="check-card__num">${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</span></span>
+        <p class="check-card__lead">${esc(lead)}</p>
+        ${body ? `<p class="check-card__text">${esc(body)}</p>` : ''}
+      </li>`;
+  };
   return `
-<section class="section section--tight" aria-labelledby="${id}">
-  <div class="container checks">
-    <h2 class="h2" id="${id}">${title}</h2>
-    <ul class="checks__list">
-      ${items.map((it, i) => `<li class="reveal" style="--d:${i * 60}ms"><span class="checks__ic">${icon('check', 'icon icon--sm')}</span><div>${it.title ? `<strong>${esc(clean(it.title))}</strong>` : ''}${rich(it.html)}</div></li>`).join('')}
-    </ul>
+<section class="section section--tight checks-sec" aria-labelledby="${id}">
+  <div class="container">
+    <h2 class="h2 checks-sec__title" id="${id}">${title}</h2>
+    <ul class="checks__list checks__list--${Math.min(n, 4)}">${items.map(card).join('')}</ul>
   </div>
 </section>`;
 }
@@ -405,6 +418,7 @@ export function faqSection(items, { title = 'Актуальні питання',
     <div class="faq__side">
       <h2 class="h2" id="${id}">${title}</h2>
       <div class="ask-card">
+        ${doodle('question', { cls: 'ask-card__art', delay: 250 })}
         <p class="ask-card__title">Не знайшли відповідь?</p>
         <p>${esc(SITE.hours)}. Зателефонуйте або напишіть у месенджер.</p>
         <a class="ask-card__link" href="${SITE.phoneHref}">${icon('phone', 'icon icon--sm')}${SITE.phone}</a>

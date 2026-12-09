@@ -10,6 +10,7 @@ import { esc, img, cta } from './lib.mjs';
 import { BUILD, stats, clientsMarquee, testingBand, leadSection, layout } from './layout.mjs';
 import { priceMatrix, loadPage, findBlock, TEACHERS, casesSection } from './sections.mjs';
 import { innerPages } from './inner.mjs';
+import { doodle } from './doodles.mjs';
 
 const CORP_PRICE = findBlock(loadPage('corporate'), 'price').data;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -115,6 +116,7 @@ function indexPage() {
         <ol class="programs">
           ${PROGRAMS.map((p, i) => `<li class="program"><span class="program__num">${i + 1}</span><div><h4 class="program__title">${p.title}</h4><p>${p.text}</p></div></li>`).join('')}
         </ol>
+        <div class="tile__art">${doodle('speech', { delay: 200 })}</div>
       </article>
       <article class="tile tile--format reveal" style="--d:80ms">
         <p class="eyebrow">Формат</p>

@@ -256,7 +256,7 @@
         io.unobserve(en.target);
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    $$('.reveal').forEach((el) => io.observe(el));
+    $$('.reveal, [data-draw]').forEach((el) => io.observe(el));
 
     const so = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
@@ -267,7 +267,7 @@
     }, { threshold: 0.3 });
     $$('[data-stats]').forEach((el) => so.observe(el));
   } else {
-    $$('.reveal').forEach((el) => el.classList.add('is-in'));
+    $$('.reveal, [data-draw]').forEach((el) => el.classList.add('is-in'));
   }
 
   /* ------------------------------------------------ mobile CTA bar */
