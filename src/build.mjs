@@ -776,20 +776,132 @@ function thanksPage() {
 }
 
 function notFoundPage() {
+  const links = [
+    ['index.html', 'Корпоративна англійська', 'building'],
+    ['testing.html', 'Тестування співробітників', 'target'],
+    ['business.html', 'Бізнес курс', 'coins'],
+    ['general.html', 'Загальний курс', 'users'],
+    ['exams.html', 'Іспити', 'star'],
+    ['kids.html', 'Для школярів', 'sparkle'],
+    ['english-test.html', 'Тест з англійської', 'check'],
+    ['contacts.html', 'Контакти', 'pin'],
+  ];
   const body = `
-<div class="plain-hero">
-  <section class="page-hero page-hero--center" aria-labelledby="page-title">
-    <div class="container narrow">
-      <p class="nf__code" aria-hidden="true">404</p>
-      <h1 class="h1" id="page-title">Сторінку не знайдено</h1>
-      <p class="lead-text">Можливо, її перенесли. Почніть з головної або залиште заявку — ми підкажемо.</p>
-      <div class="hero__actions hero__actions--center">
+<style>
+.eo404{position:relative;overflow:hidden;padding-block:clamp(28px,5vw,72px) clamp(56px,7vw,104px)}
+.eo404__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:center}
+.eo404 .h1 em{font-style:normal;color:var(--red-strong)}
+.eo404 .lead-text{max-width:44ch;margin-top:20px}
+.eo404 .hero__actions{margin-top:28px}
+.eo404__label{margin:36px 0 12px;font-size:var(--fs-xs);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.eo404__links{display:flex;flex-wrap:wrap;gap:8px}
+.eo404__phone{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:28px;color:var(--muted);font-size:var(--fs-sm)}
+.eo404__phone .icon{width:18px;height:18px;color:var(--red-strong)}
+.eo404__phone a{color:var(--ink);font-weight:600;font-size:1rem}
+.eo404__phone a:hover{color:var(--red-strong)}
+.eo404__art{position:relative;width:100%;max-width:580px;justify-self:center;padding-bottom:40px}
+.eo404__art svg{width:100%;height:auto;overflow:visible}
+.eo404__sheet{transform-origin:240px 220px;transform:rotate(-3deg)}
+.eo404__strike,.eo404__ul{stroke-dasharray:120;stroke-dashoffset:120;animation:eo404Draw 7s var(--ease) infinite}
+.eo404__ul{stroke-dasharray:170;stroke-dashoffset:170;animation-delay:.9s}
+.eo404__fix,.eo404__answer{opacity:0;animation:eo404Show 7s var(--ease) infinite}
+.eo404__fix{animation-delay:.5s}
+.eo404__answer{animation-delay:1.4s}
+.eo404__mark{transform-origin:392px 82px;animation:eo404Stamp 7s var(--ease-out) infinite;animation-delay:2s}
+.eo404__pen{transform-origin:470px 330px;animation:eo404Pen 3.2s ease-in-out infinite}
+.eo404__card{position:absolute;right:0;bottom:0;width:min(290px,64%);background:var(--ink);color:#fff;border-radius:var(--r-md);padding:18px 20px;box-shadow:var(--shadow-lg);font-size:.86rem;line-height:1.5;animation:eo404Float 6s ease-in-out infinite}
+.eo404__card b{font-size:1.25rem;font-weight:700;letter-spacing:-.02em}
+.eo404__card i{color:var(--muted-dark);font-style:normal;margin-left:6px}
+.eo404__card ol{margin:8px 0 0;padding-left:18px;color:#dfe1e8;list-style:decimal}
+.eo404__card li::marker{color:var(--red)}
+.eo404__card p{margin:8px 0 0;color:var(--muted-dark)}
+.eo404__card p em{color:#fff}
+.eo404__card .tag{float:right;height:24px;background:var(--red);border:0;color:var(--ink)}
+.eo404__doodle{position:absolute;left:-6px;top:-24px;width:64px;color:var(--line-strong);transform:rotate(-12deg)}
+@keyframes eo404Draw{0%,6%{stroke-dashoffset:var(--len,120)}18%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes eo404Show{0%,8%{opacity:0}16%,92%{opacity:1}100%{opacity:0}}
+@keyframes eo404Stamp{0%,4%{transform:scale(1.25);opacity:0}10%,92%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes eo404Pen{0%,100%{transform:rotate(0)}50%{transform:rotate(-6deg) translate(-6px,4px)}}
+@keyframes eo404Float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (max-width:900px){
+  .eo404__grid{grid-template-columns:1fr}
+  .eo404__art{order:-1;max-width:460px}
+}
+@media (max-width:520px){
+  .eo404__card{position:relative;width:auto;margin:-28px 12px 0;animation:none}
+  .eo404__art{padding-bottom:0}
+  .eo404__doodle{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .eo404 *{animation:none!important}
+  .eo404__strike,.eo404__ul{stroke-dashoffset:0}
+  .eo404__fix,.eo404__answer{opacity:1}
+}
+</style>
+<section class="eo404" aria-labelledby="page-title">
+  <div class="container eo404__grid">
+    <div class="eo404__text">
+      <p class="eyebrow">Помилка 404</p>
+      <h1 class="h1" id="page-title">Сторінку не знайдено. <em>Lost in translation?</em></h1>
+      <p class="lead-text">Схоже, посилання застаріло або в адресі закралася помилка — таке трапляється навіть із носіями мови. Поверніться на головну або оберіть потрібний курс.</p>
+      <div class="hero__actions">
         <a class="btn btn--primary btn--lg" href="index.html"><span>На головну</span><span class="btn__icon">${icon('arrow-right')}</span></a>
         ${cta('Залишити заявку', { source: '404', cls: 'btn--ghost btn--lg', arrow: false })}
       </div>
+      <p class="eo404__label">Популярні розділи</p>
+      <nav class="eo404__links" aria-label="Популярні розділи">
+        ${links.map(([href, label, ic]) => `<a class="chip" href="${href}">${icon(ic)}${label}</a>`).join('\n        ')}
+      </nav>
+      <p class="eo404__phone">${icon('phone')}<span>Підкажемо телефоном:</span><a href="${SITE.phoneHref}">${SITE.phone}</a></p>
     </div>
-  </section>
-</div>`;
+    <div class="eo404__art" aria-hidden="true">
+      <span class="doodle doodle--arrow-loop eo404__doodle"></span>
+      <svg viewBox="0 0 520 420" focusable="false">
+        <g class="eo404__sheet">
+          <rect x="46" y="38" width="400" height="350" rx="20" fill="#eceeef"/>
+          <rect x="36" y="26" width="400" height="350" rx="20" fill="#fff" stroke="#e1e3e6" stroke-width="1.5"/>
+          <g fill="#f4f5f5" stroke="#cfd2d7"><circle cx="96" cy="26" r="7"/><circle cx="156" cy="26" r="7"/><circle cx="216" cy="26" r="7"/><circle cx="276" cy="26" r="7"/><circle cx="336" cy="26" r="7"/></g>
+          <path d="M36 120H436M36 160H436M36 200H436M36 240H436M36 280H436M36 320H436" stroke="#e1e3e6" stroke-width="1.2"/>
+          <path d="M86 26V376" stroke="#ff5151" stroke-opacity=".45" stroke-width="1.5"/>
+          <text x="104" y="78" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-size="22" fill="#030716" letter-spacing="-.5">Exercise 404</text>
+          <text x="104" y="102" font-family="Montserrat, Arial, sans-serif" font-weight="500" font-size="12.5" fill="#5b6070" letter-spacing=".6">FILL IN THE GAP</text>
+          <text x="104" y="153" font-family="Montserrat, Arial, sans-serif" font-weight="500" font-size="16" fill="#030716">1. The page you’re looking for</text>
+          <path d="M104 196H244" stroke="#a9adbc" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <text x="252" y="193" font-family="Montserrat, Arial, sans-serif" font-weight="500" font-size="16" fill="#030716">(not / exist).</text>
+          <text class="eo404__answer" x="108" y="188" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-style="italic" font-size="17" fill="#c92a2a">doesn’t exist</text>
+          <text x="104" y="273" font-family="Montserrat, Arial, sans-serif" font-weight="500" font-size="16" fill="#030716">2. The page <tspan dx="2">are</tspan> not found.</text>
+          <path class="eo404__strike" d="M196 268H228" stroke="#c92a2a" stroke-width="2.6" stroke-linecap="round" style="--len:120"/>
+          <text class="eo404__fix" x="203" y="246" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-style="italic" font-size="17" fill="#c92a2a">is</text>
+          <path class="eo404__ul" d="M104 334c40-6 90-6 150-2s80 2 110-3" fill="none" stroke="#ff5151" stroke-width="2.4" stroke-linecap="round" style="--len:170"/>
+          <text x="104" y="313" font-family="Montserrat, Arial, sans-serif" font-weight="600" font-size="13" fill="#5b6070">Teacher’s note: <tspan fill="#c92a2a">go back to the homepage</tspan></text>
+          <g class="eo404__mark">
+            <path d="M392 46c22 0 38 15 37 36-1 22-19 36-40 35-21-1-35-16-34-36 1-19 16-33 38-33 9 0 16 3 21 7" fill="none" stroke="#ff5151" stroke-width="3" stroke-linecap="round"/>
+            <text x="392" y="90" text-anchor="middle" transform="rotate(-10 392 82)" font-family="Montserrat, Arial, sans-serif" font-weight="800" font-size="24" fill="#ff5151" letter-spacing="-1">404</text>
+          </g>
+        </g>
+        <g class="eo404__pen">
+          <g transform="rotate(38 470 330)">
+            <rect x="458" y="178" width="24" height="150" rx="11" fill="#030716"/>
+            <rect x="458" y="178" width="24" height="44" rx="11" fill="#ff5151"/>
+            <rect x="480" y="196" width="5" height="54" rx="2.5" fill="#1b1f2d"/>
+            <path d="M460 326h20l-10 26Z" fill="#cfd2d7"/>
+            <path d="M467 344h6l-3 9Z" fill="#c92a2a"/>
+            <path d="M464 190v120" stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+      <div class="eo404__card">
+        <span class="tag">adj.</span>
+        <b>lost</b><i>/lɒst/</i>
+        <ol>
+          <li>unable to find the way</li>
+          <li>(of a web page) not found — <strong>404</strong></li>
+        </ol>
+        <p>e.g. <em>“Don’t worry, the link got lost.”</em></p>
+      </div>
+    </div>
+  </div>
+</section>`;
   return layout({ path: '404.html', title: 'Сторінку не знайдено — English Office', description: 'Сторінку не знайдено. Перейдіть на головну English Office або залиште заявку — ми підкажемо.', body })
     .replace('<meta name="theme-color"', '<meta name="robots" content="noindex">\n<meta name="theme-color"');
 }
