@@ -15,7 +15,7 @@ npm run check      # перевірка посилань, alt, id, title/descrip
 
 ### GitHub Pages
 
-Settings → Pages → Build and deployment → Source: **Deploy from a branch** → гілка `claude/friendly-fermat-d6rhd9`, папка **/docs** → Save.
+Публікується автоматично через GitHub Actions (`.github/workflows/static.yml`) з папки `docs/` при кожному пуші в `claude/friendly-fermat-d6rhd9`. Після змін у `src/` виконайте `npm run build` і закомітьте оновлену `docs/`.
 Адреса сайту: https://nevnineug.github.io/english.office/
 
 ## Структура
