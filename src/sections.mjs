@@ -89,8 +89,8 @@ export function priceMatrix(data, { id = nextId('price'), title, lead = '', sour
         ${c.students ? `<p class="price-card__meta">${esc(c.students)}</p>` : ''}
         <p class="price-card__price"><strong>${esc(c.price)}</strong> ${esc(cur)} / урок ${c.old ? `<s aria-label="Без знижки ${esc(c.old)} ${esc(cur)}">${esc(c.old)} ${esc(cur)}</s>` : ''}</p>
         ${c.total ? `<dl class="price-card__sum"><div><dt>Вартість пакету</dt><dd>${esc(c.total)}</dd></div></dl>` : ''}
-        ${cta('Обрати', { title: 'Запис на демо-урок', source, note, cls: c.popular ? 'btn--accent btn--block' : 'btn--primary btn--block' })}
         ${c.bonus ? `<p class="price-card__bonus">${icon('gift', 'icon icon--sm')}<span>${esc(clean(c.bonus))}</span></p>` : ''}
+        ${cta('Обрати', { title: 'Запис на демо-урок', source, note, cls: c.popular ? 'btn--accent btn--block price-card__btn' : 'btn--primary btn--block price-card__btn' })}
       </article>`;
   };
 
