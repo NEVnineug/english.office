@@ -188,7 +188,7 @@ ${casesSection(findBlock(loadPage('corporate'), 'cases'), { title: 'Наші к�
           <h3 class="teacher__name">Катерина</h3>
           <dl class="teacher__facts">
             <div><dt>Освіта</dt><dd>Університет ім. Мечникова</dd></div>
-            <div><dt>Викладає з</dt><dd>2023 року</dd></div>
+            <div><dt>Викладає з</dt><dd>2023</dd></div>
           </dl>
           <a class="link-more" href="teachers.html#teacher-kateryna-eng-eo">Профіль викладача ${icon('arrow-right', 'icon icon--sm')}</a>
         </div>

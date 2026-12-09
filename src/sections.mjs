@@ -7,7 +7,11 @@ import { esc, img, cta, clean, stripTags } from './lib.mjs';
 /* ------------------------------------------------------------------ data */
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 export const loadPage = (name) => read(`./data/pages/${name}.json`);
-export const TEACHERS = read('./data/teachers.json');
+// «викладає з 2012 року» → «викладає з 2012»: прибираємо слово «року» після року в описах викладачів.
+const noRoku = (v) => (typeof v === 'string' ? v.replace(/(\d{4})\s+року/g, '$1')
+  : Array.isArray(v) ? v.map(noRoku)
+  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, noRoku(x)])) : v);
+export const TEACHERS = noRoku(read('./data/teachers.json'));
 export const findBlock = (page, type) => page.blocks.find((b) => b.type === type);
 
 // Переваги викладачів — дослівно з блоку «Наші викладачі» чинного сайту.
