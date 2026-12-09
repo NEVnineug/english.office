@@ -166,7 +166,7 @@ export function tabsUi(tabs, { name, vertical = false, labelledby = '', cls = ''
   <div class="tabs__panels">
     ${tabs.map((t, i) => `
     <div class="tabs__panel" role="tabpanel" id="${base}-p${i}" aria-labelledby="${base}-t${i}" tabindex="0"${i ? ' hidden' : ''}>
-      <p class="tabs__nojs" aria-hidden="true">${stripTags(t.label)}</p>
+      <p class="tabs__nojs" aria-hidden="true">${stripTags(t.plain || t.label)}</p>
       ${t.html}
       ${panelExtra(t, i)}
     </div>`).join('')}
@@ -399,13 +399,102 @@ export function videosSection(block, { title = 'Відгуки клієнтів'
 }
 
 /* ------------------------------------------------------------------ exam types */
-export function examTypesSection(block, { id = nextId('exams') } = {}) {
-  const tabs = block.tabs.map((t) => ({ label: esc(t.alt || ''), html: `<div class="prose">${rich(t.html)}</div>` }));
+const EXAM_FACTS = [
+  ['Тривалість іспиту', 'Тривалість', 'clock'],
+  ['Сертифікат дійсний', 'Сертифікат дійсний', 'award'],
+  ['Вартість', 'Вартість', 'card'],
+];
+const GRADE_RE = /^(.+?)\s*\(([\d]+\s*[-–]\s*[\d]+)\)\s*[-–]\s*(.+)$/;
+
+// Розбирає «стіну тексту» з чинного сайту на структуру: вступ, складові, оцінювання, оцінки, примітки, факти.
+function parseExam(html) {
+  let h = String(html || '').replace(/\s+/g, ' ');
+  const facts = [];
+  for (const [key, label, ic] of EXAM_FACTS) {
+    const re = new RegExp(`<p>\\s*${key}\\s*</p>\\s*<p>\\s*([\\s\\S]*?)\\s*</p>`, 'i');
+    const m = h.match(re);
+    if (m) { facts.push({ label, ic, value: stripTags(m[1]).trim() }); h = h.replace(re, ' '); }
+  }
+  let scoring = '';
+  const sm = h.match(/<p>\s*<strong>\s*Оцінювання\s*<\/strong>\s*(?:<br\s*\/?>)?\s*([\s\S]*?)<\/p>/i);
+  if (sm) { scoring = stripTags(sm[1]).trim(); h = h.replace(sm[0], ' '); }
+  const parts = h.split(/(<(?:ul|ol)[\s\S]*?<\/(?:ul|ol)>)/i);
+  const nodes = [];
+  for (const part of parts) {
+    if (/^<(ul|ol)/i.test(part)) {
+      const items = [...part.matchAll(/<li>([\s\S]*?)<\/li>/gi)].map((m) => m[1].trim().replace(/[;.]$/, ''));
+      nodes.push({ type: 'list', items });
+    } else {
+      const txt = part.replace(/<p>\s*(?:<br\s*\/?>)?\s*<\/p>/gi, ' ').replace(/<br\s*\/?>/gi, ' ').replace(/<\/?p>/gi, ' ').replace(/\s+/g, ' ').trim();
+      if (stripTags(txt)) nodes.push({ type: 'text', html: txt });
+    }
+  }
+  // «Іспит складається з … :» перед списком — це заголовок списку.
+  const blocks = [];
+  nodes.forEach((n, i) => {
+    if (n.type === 'text') {
+      const next = nodes[i + 1];
+      const m = next && next.type === 'list' && n.html.match(/^([\s\S]*?)((?:<strong>)?[^.!?<>]*?:(?:<\/strong>)?)\s*$/);
+      const headText = m ? stripTags(m[2]).replace(/:$/, '').trim() : '';
+      if (m && headText.length <= 70 && !headText.includes('—')) {
+        if (stripTags(m[1]).trim()) blocks.push({ type: 'text', html: m[1].trim() });
+        blocks.push({ type: 'head', text: headText });
+      } else blocks.push(n);
+    } else blocks.push(n);
+  });
+  return { facts, scoring, blocks };
+}
+
+export function examTypesSection(block, { id = nextId('exams'), source = 'exams-type' } = {}) {
+  const tabs = block.tabs.map((t) => {
+    const name = clean(t.alt || '');
+    const ex = parseExam(t.html);
+    const dur = ex.facts.find((f) => f.label === 'Тривалість');
+    const cost = ex.facts.find((f) => f.label === 'Вартість');
+    const metaTxt = [dur && dur.value.replace(/\s*годин[аи]?/i, ' год').replace(/\s*хвилин[иа]?/i, ' хв'), cost && cost.value].filter(Boolean).join(' · ');
+    // перший текстовий вузол — вступ; решта — за порядком
+    let lead = '';
+    const rest = [...ex.blocks];
+    if (rest[0] && rest[0].type === 'text') lead = rest.shift().html;
+    let pendingHead = '';
+    const body = rest.map((b) => {
+      if (b.type === 'head') { pendingHead = b.text; return ''; }
+      if (b.type === 'text') return `<p class="exam__note">${rich(b.html)}</p>`;
+      const title = pendingHead; pendingHead = '';
+      const isGrades = b.items.length && b.items.every((i) => GRADE_RE.test(stripTags(i)));
+      if (isGrades) {
+        return `<div class="exam__block"><h4 class="exam__h">${esc(title || 'Результати')}</h4><ul class="exam__grades">${b.items.map((i) => {
+          const m = stripTags(i).match(GRADE_RE);
+          return `<li><span class="exam__grade">${esc(m[1])}</span><span class="exam__score">${esc(m[2].replace(/\s*-\s*/, '–'))}</span><span class="exam__lvl">${esc(m[3])}</span></li>`;
+        }).join('')}</ul></div>`;
+      }
+      return `<div class="exam__block">${title ? `<h4 class="exam__h">${esc(title)}</h4>` : ''}<ul class="exam__parts${b.items.length === 4 ? ' exam__parts--4' : ''}">${b.items.map((i, k) => `<li><span class="exam__n">${String(k + 1).padStart(2, '0')}</span><span>${rich(i)}</span></li>`).join('')}</ul></div>`;
+    }).join('');
+    const facts = ex.facts.length ? `<dl class="exam__facts">${ex.facts.map((f) => `<div><dt>${icon(f.ic, 'icon icon--sm')}${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}</dl>` : '';
+    return {
+      plain: name,
+      label: `<span class="ex-tab__name">${esc(name)}</span>${metaTxt ? `<span class="ex-tab__meta">${esc(metaTxt)}</span>` : ''}`,
+      html: `
+      <div class="exam">
+        <div class="exam__main">
+          <h3 class="h3 exam__title">${esc(name)}</h3>
+          ${lead ? `<p class="exam__lead">${rich(lead)}</p>` : ''}
+          ${body}
+          ${ex.scoring ? `<div class="exam__scoring"><span class="exam__k">Оцінювання</span><p>${esc(ex.scoring)}</p></div>` : ''}
+        </div>
+        <aside class="exam__aside" aria-label="Коротко про ${esc(name)}">
+          ${facts}
+          ${cta('Почати підготовку', { title: 'Запис на демо-урок', source, note: `Іспит: ${name}`, cls: 'btn--accent btn--block' })}
+          <p class="exam__hint">Рівень і програму визначимо на безкоштовному демо-уроці.</p>
+        </aside>
+      </div>`,
+    };
+  });
   return `
-<section class="section" aria-labelledby="${id}">
+<section class="section exams" aria-labelledby="${id}">
   <div class="container">
-    ${headBlock(esc(block.heading), id)}
-    ${tabsUi(tabs, { name: 'exam', labelledby: id, cls: 'tabs--card' })}
+    ${headBlock(esc(block.heading), id, { aside: 'Оберіть іспит — покажемо формат, оцінювання та вартість.' })}
+    ${tabsUi(tabs, { name: 'exam', vertical: true, labelledby: id, cls: 'tabs--exams' })}
   </div>
 </section>`;
 }
@@ -655,12 +744,42 @@ export function teacherFilters(list = TEACHERS) {
       ${icon('search', 'icon icon--sm')}
       <input type="search" placeholder="Знайти за іменем" autocomplete="off" data-tf-search>
     </label>
-    <button type="button" class="tfilters__toggle" aria-expanded="false" aria-controls="tf-groups" data-tf-toggle>Фільтри <span class="tfilters__badge" data-tf-badge hidden>0</span></button>
+    <button type="button" class="tfilters__toggle" aria-expanded="false" aria-controls="tf-groups" data-tf-toggle>${icon('filter', 'icon icon--sm')}<span data-tf-toggle-label>Фільтри</span> <span class="tfilters__badge" data-tf-badge hidden>0</span>${icon('chevron-down', 'icon icon--sm tfilters__chev')}</button>
+    <button type="button" class="tfilters__reset" data-tf-reset hidden>Скинути</button>
     <p class="tfilters__count" role="status" aria-live="polite"><span data-tf-count>${list.length}</span> із ${list.length} викладачів</p>
-    <button type="button" class="tfilters__reset" data-tf-reset hidden>Скинути фільтри</button>
   </div>
-  <div class="tfilters__groups" id="tf-groups">${groups}</div>
+  <div class="tfilters__groups" id="tf-groups" hidden>${groups}</div>
 </section>`;
+}
+
+export function teacherCard(t) {
+  const f = teacherFacets(t);
+  const labels = SKILL_DEFS.filter(([k]) => f.skills.includes(k)).map(([, l]) => l);
+  const shown = labels.slice(0, 2);
+  const rest = labels.length - shown.length;
+  const since = (String(t.info['Досвід'] || '').match(/\d{4}/) || [])[0];
+  return `
+<li class="tc" ${teacherDataAttrs(t)}>
+  <a class="tc__a" href="#${esc(t.slug)}" data-tdetail="${esc(t.slug)}" aria-label="${esc(t.name)}: відкрити профіль викладача">
+    ${img(t.img, teacherAlt(t), 96, 96)}
+    <span class="tc__txt">
+      <span class="tc__name">${esc(t.name)}</span>
+      <span class="tc__meta">${t.level ? `<span class="tc__lvl">${esc(t.level)}</span>` : ''}${since ? `<span>викладає з ${since}</span>` : ''}</span>
+      ${shown.length ? `<span class="tc__tags">${shown.map((x) => `<span>${esc(x)}</span>`).join('')}${rest > 0 ? `<span class="more">+${rest}</span>` : ''}</span>` : ''}
+    </span>
+    ${icon('arrow-right', 'icon icon--sm tc__go')}
+  </a>
+</li>`;
+}
+
+export function teacherDialog() {
+  return `
+<dialog class="modal tdialog" data-tdialog aria-label="Профіль викладача">
+  <div class="modal__panel">
+    <button type="button" class="modal__close" data-tdialog-close aria-label="Закрити">${icon('close')}</button>
+    <div data-tdialog-body></div>
+  </div>
+</dialog>`;
 }
 
 export function teacherEmpty() {

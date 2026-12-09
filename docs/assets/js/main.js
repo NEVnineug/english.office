@@ -67,6 +67,8 @@
     form.elements.source.value = btn.dataset.source || '';
     form.elements.note.value = btn.dataset.note || '';
     resetForm(form);
+    const td = $('[data-tdialog]');
+    if (td && td.open) td.close();
     if (typeof modal.showModal === 'function') modal.showModal();
     else modal.setAttribute('open', '');
     setTimeout(() => form.querySelector('input:not([type=hidden]):not([tabindex="-1"])')?.focus(), 60);
@@ -259,6 +261,12 @@
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
     $$('.reveal, [data-draw]').forEach((el) => io.observe(el));
+    // зациклені малюнки крутяться лише поки видно на екрані
+    const draws = $$('[data-draw]');
+    if (draws.length) {
+      const dio = new IntersectionObserver((entries) => entries.forEach((en) => en.target.classList.toggle('is-off', !en.isIntersecting)));
+      draws.forEach((el) => dio.observe(el));
+    }
 
     const so = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
@@ -275,8 +283,8 @@
   /* ------------------------------------------------ фільтри викладачів */
   const tf = $('[data-tfilters]');
   if (tf) {
-    const items = $$('.tprofile, .tnav li');
-    const profiles = $$('.tprofile');
+    const items = $$('.tgrid .tc');
+    const profiles = items;
     const search = $('[data-tf-search]', tf);
     const inputs = $$('[data-tf-input]', tf);
     const countEl = $('[data-tf-count]', tf);
@@ -320,9 +328,42 @@
     toggle.addEventListener('click', () => {
       const open = toggle.getAttribute('aria-expanded') !== 'true';
       toggle.setAttribute('aria-expanded', String(open));
-      groupsEl.classList.toggle('is-open', open);
+      groupsEl.hidden = !open;
+      $('[data-tf-toggle-label]', toggle).textContent = open ? 'Сховати фільтри' : 'Фільтри';
     });
     apply();
+  }
+
+  /* ------------------------------------------------ профіль викладача у вікні */
+  const tdlg = $('[data-tdialog]');
+  if (tdlg) {
+    const body = $('[data-tdialog-body]', tdlg);
+    const show = (slug) => {
+      const src = document.getElementById(slug);
+      if (!src) return false;
+      const clone = src.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.classList.remove('reveal');
+      $$('[id]', clone).forEach((n) => n.removeAttribute('id'));
+      clone.setAttribute('aria-label', src.querySelector('.tprofile__name')?.textContent || 'Викладач');
+      clone.removeAttribute('aria-labelledby');
+      body.replaceChildren(clone);
+      if (!tdlg.open) { if (typeof tdlg.showModal === 'function') tdlg.showModal(); else tdlg.setAttribute('open', ''); }
+      tdlg.scrollTop = 0;
+      return true;
+    };
+    $$('[data-tdetail]').forEach((a) => a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      if (show(a.dataset.tdetail)) history.replaceState(null, '', '#' + a.dataset.tdetail);
+    }));
+    const close = () => { if (tdlg.open) tdlg.close(); };
+    $('[data-tdialog-close]', tdlg).addEventListener('click', close);
+    tdlg.addEventListener('click', (e) => { if (e.target === tdlg) close(); });
+    tdlg.addEventListener('close', () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); });
+    const fromHash = () => { const h = decodeURIComponent(location.hash.slice(1)); if (h) show(h); };
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
   }
 
   /* ------------------------------------------------ mobile CTA bar */

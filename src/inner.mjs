@@ -7,7 +7,7 @@ import {
   loadPage, findBlock, TEACHERS, TEACHER_ADV, rich, nextId,
   priceMatrix, minPrice, whyBand, goalsSection, featureTabs, stepsSection, checksSection, featuresSection,
   numbersSection, teachersSection, teacherProfile, casesSection, videosSection, examTypesSection,
-  faqSection, faqLd, longText, tabsUi, programSection, teacherFilters, teacherEmpty, teacherDataAttrs,
+  faqSection, faqLd, longText, tabsUi, programSection, teacherFilters, teacherEmpty, teacherCard, teacherDialog,
 } from './sections.mjs';
 import { doodle } from './doodles.mjs';
 
@@ -530,11 +530,10 @@ ${heroInner({ crumb: 'Наші викладачі', eyebrow: 'English Office', t
 <section class="section" aria-label="Профілі викладачів">
   <div class="container">
     ${teacherFilters(TEACHERS)}
-    <nav class="tnav" aria-label="Швидкий перехід до викладача">
-      <ul>${TEACHERS.map((t) => `<li ${teacherDataAttrs(t)}><a href="#${esc(t.slug)}">${img(t.img, '', 48, 38)}<span>${esc(t.name)}</span></a></li>`).join('')}</ul>
-    </nav>
     ${teacherEmpty()}
-    <div class="tprofiles">${TEACHERS.map(teacherProfile).join('')}</div>
+    <ul class="tgrid" data-tgrid>${TEACHERS.map(teacherCard).join('')}</ul>
+    <div class="tprofiles" data-tprofiles>${TEACHERS.map(teacherProfile).join('')}</div>
+    ${teacherDialog()}
   </div>
 </section>
 ${leadSection({ title: 'Запис на безкоштовний демо-урок', sub: 'Пройдіть безкоштовне демо-заняття, метою якого є визначення рівня ваших знань та відповідної програми.', source: 'teachers-lead', id: 'lead' })}
