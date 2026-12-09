@@ -36,10 +36,12 @@
   $$('[data-dd]').forEach((dd) => {
     const trigger = $('.nav__trigger', dd);
     let timer;
-    const set = (open) => { dd.classList.toggle('is-open', open); trigger.setAttribute('aria-expanded', String(open)); };
-    trigger.addEventListener('click', () => set(!dd.classList.contains('is-open')));
+    let pinned = false; // відкрито кліком/клавіатурою: не закривається, коли курсор іде геть
+    const set = (open) => { dd.classList.toggle('is-open', open); trigger.setAttribute('aria-expanded', String(open)); if (!open) pinned = false; };
+    // Клік після наведення (меню вже відкрите) закріплює його, а не закриває.
+    trigger.addEventListener('click', () => { pinned = !pinned; set(pinned); pinned = dd.classList.contains('is-open'); });
     dd.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(timer); set(true); } });
-    dd.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') timer = setTimeout(() => set(false), 160); });
+    dd.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !pinned) timer = setTimeout(() => set(false), 160); });
     dd.addEventListener('focusout', (e) => { if (!dd.contains(e.relatedTarget)) set(false); });
     document.addEventListener('click', (e) => { if (!dd.contains(e.target)) set(false); });
     dd.addEventListener('keydown', (e) => {
@@ -268,6 +270,59 @@
     $$('[data-stats]').forEach((el) => so.observe(el));
   } else {
     $$('.reveal, [data-draw]').forEach((el) => el.classList.add('is-in'));
+  }
+
+  /* ------------------------------------------------ фільтри викладачів */
+  const tf = $('[data-tfilters]');
+  if (tf) {
+    const items = $$('.tprofile, .tnav li');
+    const profiles = $$('.tprofile');
+    const search = $('[data-tf-search]', tf);
+    const inputs = $$('[data-tf-input]', tf);
+    const countEl = $('[data-tf-count]', tf);
+    const resetBtns = $$('[data-tf-reset]');
+    const empty = $('[data-tf-empty]');
+    const badge = $('[data-tf-badge]', tf);
+    const toggle = $('[data-tf-toggle]', tf);
+    const groupsEl = $('#tf-groups', tf);
+    const has = (attr, vals) => vals.some((v) => ` ${attr} `.includes(` ${v} `));
+
+    const apply = () => {
+      const sel = {};
+      inputs.forEach((i) => { if (i.checked) (sel[i.name] ||= []).push(i.value); });
+      const q = search.value.trim().toLowerCase();
+      const active = Object.values(sel).reduce((n, v) => n + v.length, 0) + (q ? 1 : 0);
+      items.forEach((el) => {
+        const d = el.dataset;
+        const ok = (!q || d.name.includes(q))
+          && (!sel.level || sel.level.includes(d.level))
+          && (!sel.gender || sel.gender.includes(d.gender))
+          && (!sel.exp || sel.exp.includes(d.exp))
+          && (!sel.skills || has(d.skills, sel.skills))
+          && (!sel.certs || has(d.certs, sel.certs));
+        el.hidden = !ok;
+      });
+      const shown = profiles.filter((p) => !p.hidden).length;
+      countEl.textContent = shown;
+      empty.hidden = shown > 0;
+      resetBtns.forEach((b) => { if (b.closest('[data-tfilters]')) b.hidden = active === 0; });
+      badge.hidden = active === 0;
+      badge.textContent = active;
+    };
+    inputs.forEach((i) => i.addEventListener('change', apply));
+    search.addEventListener('input', apply);
+    resetBtns.forEach((b) => b.addEventListener('click', () => {
+      inputs.forEach((i) => { i.checked = false; });
+      search.value = '';
+      apply();
+      search.focus();
+    }));
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      groupsEl.classList.toggle('is-open', open);
+    });
+    apply();
   }
 
   /* ------------------------------------------------ mobile CTA bar */

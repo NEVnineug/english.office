@@ -46,7 +46,7 @@ export function header(current) {
     <ul class="mobile-menu__list">${NAV.main.map((l) => `<li>${link(l, 'mobile-menu__link')}</li>`).join('')}
       </ul>
     <p class="mobile-menu__label">Студентам</p>
-    <ul class="mobile-menu__list">${[['pricing.html', 'Вартість'], ['teachers.html', 'Викладачі'], ['english-test.html', 'Тест з англійської'], ['contacts.html', 'Контакти']]
+    <ul class="mobile-menu__list">${[['pricing.html', 'Вартість'], ['english-test.html', 'Тест з англійської'], ['contacts.html', 'Контакти']]
       .map(([href, label]) => `<li><a class="mobile-menu__link" href="${href}"${current === href ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}</ul>
     <div class="mobile-menu__foot">
       ${cta('Запис на демо-урок', { source: 'mobile-menu', cls: 'btn--accent btn--block' })}

@@ -7,7 +7,7 @@ import {
   loadPage, findBlock, TEACHERS, TEACHER_ADV, rich, nextId,
   priceMatrix, minPrice, whyBand, goalsSection, featureTabs, stepsSection, checksSection, featuresSection,
   numbersSection, teachersSection, teacherProfile, casesSection, videosSection, examTypesSection,
-  faqSection, faqLd, longText, tabsUi, programSection,
+  faqSection, faqLd, longText, tabsUi, programSection, teacherFilters, teacherEmpty, teacherDataAttrs,
 } from './sections.mjs';
 import { doodle } from './doodles.mjs';
 
@@ -529,9 +529,11 @@ function teachersPage() {
 ${heroInner({ crumb: 'Наші викладачі', eyebrow: 'English Office', title: 'Наші викладачі', lead: 'Локальні викладачі та носії мови з міжнародними сертифікатами. Підберемо викладача під ваш рівень, цілі та графік.', aside, source: 'teachers', primary: 'Підібрати викладача', primaryTitle: 'Підібрати викладача' })}
 <section class="section" aria-label="Профілі викладачів">
   <div class="container">
+    ${teacherFilters(TEACHERS)}
     <nav class="tnav" aria-label="Швидкий перехід до викладача">
-      <ul>${TEACHERS.map((t) => `<li><a href="#${esc(t.slug)}">${img(t.img, '', 48, 38)}<span>${esc(t.name)}</span></a></li>`).join('')}</ul>
+      <ul>${TEACHERS.map((t) => `<li ${teacherDataAttrs(t)}><a href="#${esc(t.slug)}">${img(t.img, '', 48, 38)}<span>${esc(t.name)}</span></a></li>`).join('')}</ul>
     </nav>
+    ${teacherEmpty()}
     <div class="tprofiles">${TEACHERS.map(teacherProfile).join('')}</div>
   </div>
 </section>

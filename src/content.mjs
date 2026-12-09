@@ -166,6 +166,7 @@ export const NAV = {
     { href: 'testing.html', label: 'Тестування співробітників' },
     { href: 'trainings.html', label: 'Корпоративні тренінги' },
     { href: 'speaking.html', label: 'Інтенсивний speaking-курс' },
+    { href: 'teachers.html', label: 'Наші викладачі' },
   ],
   main: [
     { href: 'exams.html', label: 'Іспити' },

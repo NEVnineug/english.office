@@ -322,7 +322,7 @@ export function teachersSection(slugs, { title = 'Наші викладачі', 
 
 export function teacherProfile(t) {
   return `
-<article class="tprofile reveal" id="${esc(t.slug)}" aria-labelledby="${esc(t.slug)}-name">
+<article class="tprofile reveal" id="${esc(t.slug)}" aria-labelledby="${esc(t.slug)}-name" ${teacherDataAttrs(t)}>
   <div class="tprofile__media">
     ${img(t.img, teacherAlt(t), 480, 382)}
     ${t.level ? `<div class="tprofile__level"><span>Рівень</span><ol class="lvl">${['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((l) => `<li${l === t.level ? ' class="is-on" aria-current="true"' : ''}>${l}</li>`).join('')}</ol></div>` : ''}
@@ -569,13 +569,12 @@ export function teacherShowcase(slugs = SHOWCASE, { labelledby = 'teachers-title
       label: `<img class="tshow__ava" src="assets/img/${esc(t.img)}" alt="" width="48" height="48" loading="lazy"><span class="tshow__tabname">${esc(t.name)}</span>`,
       html: `
       <article class="tshow" aria-label="${esc(t.name)}, викладач English Office">
-        <div class="tshow__media">
-          ${img(t.img, teacherAlt(t), 480, 382)}
-          <span class="tshow__badge" aria-label="Рівень ${esc(t.level)}"><small>Рівень</small>${esc(t.level)}</span>
+        <div class="tshow__side">
+          <div class="tshow__media">${img(t.img, teacherAlt(t), 480, 382)}</div>
+          <div class="tshow__level"><span>Рівень англійської</span><ol class="lvl lvl--sm" aria-label="Рівень викладача за шкалою CEFR">${LEVELS.map((l) => `<li${l === t.level ? ' class="is-on" aria-current="true"' : ''}>${l}</li>`).join('')}</ol></div>
         </div>
         <div class="tshow__body">
           <h3 class="tshow__name">${esc(t.name)}</h3>
-          <ol class="lvl lvl--sm" aria-label="Рівень викладача за шкалою CEFR">${LEVELS.map((l) => `<li${l === t.level ? ' class="is-on" aria-current="true"' : ''}>${l}</li>`).join('')}</ol>
           ${t.quote ? `<blockquote class="tshow__quote">${icon('quote', 'icon')}<p>${esc(clean(t.quote))}</p></blockquote>` : ''}
           <dl class="tshow__facts">${facts.map((k) => `<div><dt>${k}</dt><dd>${esc(clean(t.info[k]))}</dd></div>`).join('')}</dl>
           ${shown.length ? `<ul class="tshow__chips" aria-label="Що викладає">${shown.map((x) => `<li>${esc(x)}</li>`).join('')}${rest > 0 ? `<li class="more">+${rest}</li>` : ''}</ul>` : ''}
@@ -588,4 +587,90 @@ export function teacherShowcase(slugs = SHOWCASE, { labelledby = 'teachers-title
     };
   });
   return `<div class="tshow-wrap">${tabsUi(tabs, { name: 'tshow', labelledby, cls: 'tabs--avatars' })}</div>`;
+}
+
+/* ------------------------------------------------------------------ фільтри викладачів */
+// На чинному сайті стать не вказана: визначено за іменем, текстами профілів і фото.
+const MALE = new Set(['teacher-maxim-englishoffice', 'teacher-mykhailo-eng', 'teacher-kristopher', 'teacher-joshua', 'teacher-michael', 'teacher-chris']);
+
+const SKILL_DEFS = [
+  ['general', 'Загальна англійська', /General English|базової|з нуля|початківців|просунут|Персональний|Загальний розмовний/i],
+  ['speaking', 'Розмовна практика', /бар.єру|розмовн|скайп/i],
+  ['grammar', 'Граматика', /грамат/i],
+  ['business', 'Бізнес-англійська', /бізнес|ділов|переговор|Job Interview/i],
+  ['corporate', 'Корпоративна англійська', /Корпоратив/i],
+  ['exams', 'IELTS, TOEFL, Cambridge', /IELTS|TOEFL|Cambridge|FCE|KET|PET/i],
+  ['nmt', 'НМТ та ЄВІ', /НМТ/],
+  ['kids', 'Діти та підлітки', /дітей|підлітк/i],
+  ['it', 'Англійська для IT', /для IT/i],
+];
+const CERT_DEFS = [
+  ['ielts', 'IELTS', /IELTS/],
+  ['cambridge', 'Cambridge (FCE, CAE, CPE)', /FCE|CAE|САЕ|CPE|СРЕ/],
+  ['teaching', 'Викладацькі (TESOL, CELTA, TKT)', /TESOL|CELTA|TKT|ESL|British Council/],
+];
+const EXP_DEFS = [['lt5', 'До 5 років'], ['5to10', '5–10 років'], ['gt10', 'Понад 10 років']];
+const LEVEL_NAMES = ['B2', 'C1', 'C2'];
+
+export function teacherFacets(t) {
+  const progs = t.programs.join(' | ');
+  const cert = t.info['Сертифікат'] || '';
+  const since = Number((String(t.info['Досвід'] || '').match(/(\d{4})/) || [])[1]);
+  const years = since ? new Date().getFullYear() - since : null;
+  return {
+    gender: MALE.has(t.slug) ? 'm' : 'f',
+    level: t.level,
+    skills: SKILL_DEFS.filter(([, , re]) => re.test(progs)).map(([k]) => k),
+    certs: CERT_DEFS.filter(([, , re]) => re.test(cert)).map(([k]) => k),
+    exp: years === null ? '' : years < 5 ? 'lt5' : years < 10 ? '5to10' : 'gt10',
+    name: t.name.toLowerCase(),
+  };
+}
+
+export const teacherDataAttrs = (t) => {
+  const f = teacherFacets(t);
+  return `data-name="${esc(f.name)}" data-gender="${f.gender}" data-level="${esc(f.level || '')}" data-skills="${f.skills.join(' ')}" data-certs="${f.certs.join(' ')}" data-exp="${f.exp}"`;
+};
+
+export function teacherFilters(list = TEACHERS) {
+  const facets = list.map(teacherFacets);
+  const count = (fn) => facets.filter(fn).length;
+  const chip = (group, value, label, n) => n ? `<label class="tf-chip"><input type="checkbox" name="${group}" value="${value}" data-tf-input><span>${esc(label)}<em>${n}</em></span></label>` : '';
+  const group = (title, group, items, cls = '') => {
+    const chips = items.join('');
+    return chips ? `<fieldset class="tf-group${cls ? ' ' + cls : ''}"><legend>${title}</legend><div class="tf-chips">${chips}</div></fieldset>` : '';
+  };
+  const groups = [
+    group('Рівень англійської', 'level', LEVEL_NAMES.map((l) => chip('level', l, l, count((f) => f.level === l)))),
+    group('Хто викладає', 'gender', [chip('gender', 'f', 'Викладачки', count((f) => f.gender === 'f')), chip('gender', 'm', 'Викладачі', count((f) => f.gender === 'm'))]),
+    group('Досвід викладання', 'exp', EXP_DEFS.map(([k, label]) => chip('exp', k, label, count((f) => f.exp === k)))),
+    group('Напрям', 'skills', SKILL_DEFS.map(([k, label]) => chip('skills', k, label, count((f) => f.skills.includes(k)))), 'tf-group--wide'),
+    group('Сертифікат', 'certs', CERT_DEFS.map(([k, label]) => chip('certs', k, label, count((f) => f.certs.includes(k))))),
+  ].join('');
+  return `
+<section class="tfilters" data-tfilters aria-label="Фільтри викладачів">
+  <div class="tfilters__bar">
+    <label class="tfilters__search">
+      <span class="visually-hidden">Пошук викладача за іменем</span>
+      ${icon('search', 'icon icon--sm')}
+      <input type="search" placeholder="Знайти за іменем" autocomplete="off" data-tf-search>
+    </label>
+    <button type="button" class="tfilters__toggle" aria-expanded="false" aria-controls="tf-groups" data-tf-toggle>Фільтри <span class="tfilters__badge" data-tf-badge hidden>0</span></button>
+    <p class="tfilters__count" role="status" aria-live="polite"><span data-tf-count>${list.length}</span> із ${list.length} викладачів</p>
+    <button type="button" class="tfilters__reset" data-tf-reset hidden>Скинути фільтри</button>
+  </div>
+  <div class="tfilters__groups" id="tf-groups">${groups}</div>
+</section>`;
+}
+
+export function teacherEmpty() {
+  return `
+<div class="tfilters__empty" data-tf-empty hidden>
+  <p class="tfilters__empty-title">За цими фільтрами нікого не знайдено</p>
+  <p>Спробуйте прибрати кілька умов — або залиште заявку, і менеджер сам підбере викладача під ваші цілі.</p>
+  <div class="tfilters__empty-actions">
+    <button type="button" class="btn btn--ghost" data-tf-reset><span>Скинути фільтри</span></button>
+    ${cta('Підібрати викладача', { title: 'Підібрати викладача', source: 'teachers-empty', cls: 'btn--primary' })}
+  </div>
+</div>`;
 }
