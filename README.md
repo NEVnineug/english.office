@@ -1,17 +1,22 @@
 # English Office — редизайн сайту (корпоративна англійська)
 
 Нова версія сайту English Office на основі макету поточної сторінки «Корпоративна англійська» (Figma → PDF «EO. Landing»).
-Статичний сайт: HTML + CSS + vanilla JS, без фреймворків і залежностей. Готова збірка лежить у `dist/`.
+Статичний сайт: HTML + CSS + vanilla JS, без фреймворків і залежностей. Готова збірка лежить у `docs/` (з неї публікується GitHub Pages).
 
 ## Перегляд
 
 ```bash
-npm run build      # src → dist (Node 18+)
+npm run build      # src → docs (Node 18+)
 npm run serve      # http://localhost:4173
 npm run check      # перевірка посилань, alt, id, title/description, h1
 ```
 
-`dist/` можна викласти на будь-який статичний хостинг (Netlify, Vercel, GitHub Pages, nginx) або відкрити `dist/index.html` безпосередньо.
+`docs/` можна викласти на будь-який статичний хостинг або відкрити `docs/index.html` безпосередньо.
+
+### GitHub Pages
+
+Settings → Pages → Build and deployment → Source: **Deploy from a branch** → гілка `claude/friendly-fermat-d6rhd9`, папка **/docs** → Save.
+Адреса сайту: https://nevnineug.github.io/english.office/
 
 ## Структура
 
@@ -27,7 +32,7 @@ tools/
   prepare_assets.py  одноразове витягування графіки з PDF-макету
   serve.mjs          локальний сервер
   check.mjs          автоматична перевірка збірки
-dist/                готовий сайт
+docs/                готовий сайт (GitHub Pages)
 ```
 
 ## Що зроблено

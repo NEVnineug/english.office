@@ -1,4 +1,4 @@
-// Статична збірка сайту English Office: node src/build.mjs → dist/
+// Статична збірка сайту English Office: node src/build.mjs → docs/
 import { cpSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +9,7 @@ import {
 } from './content.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const DIST = join(ROOT, 'dist');
+const DIST = join(ROOT, 'docs');
 const BUILD = Date.now().toString(36);
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -820,5 +820,6 @@ writeFileSync(join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 ${indexable.map((p) => `  <url><loc>${SITE.url}/${p === 'index.html' ? '' : p}</loc></url>`).join('\n')}
 </urlset>
 `);
+writeFileSync(join(DIST, '.nojekyll'), '');
 writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE.url}/sitemap.xml\n`);
-console.log(`Built ${Object.keys(pages).length} pages → dist/`);
+console.log(`Built ${Object.keys(pages).length} pages → docs/`);

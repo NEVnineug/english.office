@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const dist = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'dist');
+const dist = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'docs');
 const pages = readdirSync(dist).filter((f) => f.endsWith('.html'));
 let problems = 0;
 const fail = (page, msg) => { problems++; console.log(`✗ ${page}: ${msg}`); };
