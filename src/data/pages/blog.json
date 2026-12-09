@@ -1,0 +1,142 @@
+{
+ "title": "Блог про вивчення англійської мови | Школа англійської мови EnglishOffice",
+ "description": "Блог про вивчення англійської мови на сайті EnglishOffice ⚡ Низькі ціни ❗ Залишіть заявку зараз та отримайте перше заняття безкоштовно.",
+ "blocks": [
+  {
+   "type": "h",
+   "level": 1,
+   "text": "Блог про вивчення англійської мови"
+  },
+  {
+   "type": "cats",
+   "items": [
+    {
+     "text": "Рівні",
+     "href": "https://englishoffice.ua/news/levels/"
+    },
+    {
+     "text": "Корпоратив",
+     "href": "https://englishoffice.ua/news/corporate/"
+    },
+    {
+     "text": "Бізнес",
+     "href": "https://englishoffice.ua/news/business/"
+    },
+    {
+     "text": "Іспити",
+     "href": "https://englishoffice.ua/news/exams/"
+    },
+    {
+     "text": "Навчання",
+     "href": "https://englishoffice.ua/news/education/"
+    }
+   ]
+  },
+  {
+   "type": "news",
+   "items": [
+    {
+     "title": "Англійська для менеджерів: як проходить навчання і які результати можна отримати",
+     "href": "https://englishoffice.ua/news/business/english-for-managers-training-process-and-results/",
+     "cat": "Бізнес",
+     "date": "30.11.2026",
+     "img": "/uploads/media/news_preview/0001/02/thumb_1799_news_preview_normal.webp",
+     "text": "У статті розбираємо все про англійську для менеджерів: кому вона критично потрібна, як будується програма під реальні робочі кейси, чим відрізняються формати занять та як вийти на рівень впевненої ділової комунікації."
+    },
+    {
+     "title": "Як привітати з днем народження англійською: готові фрази та побажання для друзів, колег і рідних",
+     "href": "https://englishoffice.ua/news/education/happy-birthday-wishes-in-english/",
+     "cat": "Навчання",
+     "date": "30.11.2026",
+     "img": "/uploads/media/news_preview/0001/02/thumb_1797_news_preview_normal.webp",
+     "text": "Хочете привітати з днем народження англійською не банально? У статті зібрані готові фрази та побажання для друзів, колег, коханих і рідних, короткі привітання для соцмереж, шаблони й правила без типових кальок."
+    },
+    {
+     "title": "Ділова англійська для роботи в Польщі: що реально потрібно знати",
+     "href": "https://englishoffice.ua/news/business/business-english-for-work-in-poland/",
+     "cat": "Бізнес",
+     "date": "30.11.2026",
+     "img": "/uploads/media/news_preview/0001/02/thumb_1795_news_preview_normal.webp",
+     "text": "Плануєте працювати в Польщі без знання місцевої мови? У статті розбираємо, у яких сферах вистачить англійської, який рівень (A2–C1) потрібен, яку бізнес-лексику вчити та як уникнути помилок на співбесіді."
+    },
+    {
+     "title": "Як скласти FCE (B2 First) з першого разу: план підготовки до іспиту",
+     "href": "https://englishoffice.ua/news/exams/how-to-pass-fce-b2-first/",
+     "cat": "Іспити",
+     "date": "29.10.2026",
+     "img": "/uploads/media/news_preview/0001/02/thumb_1781_news_preview_normal.webp",
+     "text": "Плануєте підтвердити рівень B2? У статті ви знайдете покроковий план підготовки до FCE, детальний розбір усіх 4 секцій і шкали оцінювання, аналіз типових помилок та поради, як отримати сертифікат з першої спроби."
+    },
+    {
+     "title": "Модальні дієслова в англійській мові: правила, приклади та таблиця використання",
+     "href": "https://englishoffice.ua/news/education/modal-verbs-in-english/",
+     "cat": "Навчання",
+     "date": "29.10.2026",
+     "img": "/uploads/media/news_preview/0001/02/thumb_1779_news_preview_normal.webp",
+     "text": "Розбираємо, як працюють can, must, should та інші modal verbs. Правила, таблиці значень, приклади речень і типові помилки в одній статті."
+    },
+    {
+     "title": "EnglishOffice підтвердив статус Cambridge English Preparation Centre",
+     "href": "https://englishoffice.ua/news/exams/englishoffice-cambridge-english-preparation-centre/",
+     "cat": "Іспити",
+     "date": "23.10.2026",
+     "img": "/uploads/media/news_preview/0001/02/thumb_1777_news_preview_normal.webp",
+     "text": "EnglishOffice підтвердив статус Cambridge English Preparation Centre, офіційного центру підготовки до міжнародних іспитів Cambridge English Qualifications."
+    },
+    {
+     "title": "Новий TOEFL очима студента: реальний досвід складання іспиту та практичні поради",
+     "href": "https://englishoffice.ua/news/exams/the-new-toefl-through-the-eyes-of-a-student-real-exam-experience-and-practical-tips/",
+     "cat": "Іспити",
+     "date": "13.08.2026",
+     "img": "/uploads/media/news_preview/0001/02/thumb_1768_news_preview_normal.webp",
+     "text": "Новий TOEFL вже складають, а от інформації про нього українською поки що небагато. Абітурієнти й студенти шукають відповіді на прості, але важливі питання: чи справді іспит став швидшим, наскільки відчутна адаптивність Reading і Listening, і чого чекати від оновленого Writing."
+    },
+    {
+     "title": "Співбесіда англійською в Польщі: 25 питань і готові відповіді для українців",
+     "href": "https://englishoffice.ua/news/business/interview-in-english-in-poland-25-questions-and-ready-made-answers-for-ukrainians/",
+     "cat": "Бізнес",
+     "date": "23.07.2026",
+     "img": "/uploads/media/news_preview/0001/02/thumb_1766_news_preview_normal.webp",
+     "text": "Ринок праці в Польщі стає все більш міжнародним. Для багатьох посад у великих містах, як-от Варшава, Краків чи Вроцлав, знання англійської є критично важливим. У цій статті ми розберемо, як підготуватися до співбесіди англійською в Польщі, які питання ставлять рекрутери та як на них відповідати."
+    },
+    {
+     "title": "IELTS, TOEFL чи Cambridge: який іспит з англійської обрати для навчання і роботи у 2026 році",
+     "href": "https://englishoffice.ua/news/exams/ielts-toefl-or-cambridge-which-english-exam-to-choose-for-study-and-work-in-2026/",
+     "cat": "Іспити",
+     "date": "23.07.2026",
+     "img": "/uploads/media/news_preview/0001/02/thumb_1764_news_preview_normal.webp",
+     "text": "Ви плануєте вступити до університету за кордоном, отримати роботу в міжнародній компанії або подати документи на імміграцію? Тоді без підтвердження рівня англійської мови не обійтись. Але який іспит обрати: IELTS, TOEFL чи Cambridge? Кожен із них має свої особливості і вибір «неправильного» може коштувати вам часу, грошей і нервів."
+    },
+    {
+     "title": "Lose – Lost – Lost: 3 форми дієслова та правила вживання в англійській мові",
+     "href": "https://englishoffice.ua/news/education/lose-lost-lost-3-verb-forms-and-usage-rules-in-english/",
+     "cat": "Навчання",
+     "date": "22.07.2026",
+     "img": "/uploads/media/news_preview/0001/02/thumb_1762_news_preview_normal.webp",
+     "text": "Дієслово lose — одне з тих, що трапляються в англійській постійно, але помилки з ним роблять навіть досвідчені учні. Причин дві: воно неправильне (тобто утворює форми не за стандартним правилом), і його легко переплутати зі схожим словом loose. Але не переживайте — після цієї статті ви знатимете всі три форми назубок, зрозумієте логіку їх вживання і більше не зависатимете над клавіатурою."
+    },
+    {
+     "title": "IELTS 2026: повний гайд для підготовки та складання іспиту",
+     "href": "https://englishoffice.ua/news/exams/ielts-2026-a-complete-guide-to-preparing-and-taking-the-exam/",
+     "cat": "Іспити",
+     "date": "22.05.2026",
+     "img": "/uploads/media/news_preview/0001/02/thumb_1752_news_preview_normal.png",
+     "text": "IELTS — це міжнародний стандартизований тест, який оцінює рівень володіння англійською мовою за чотирма ключовими навичками: Reading, Listening, Writing та Speaking. Його результати визнаються тисячами організацій по всьому світу — від університетів до імміграційних служб."
+    },
+    {
+     "title": "Англійська для українських компаній у 2026: який рівень потрібен для бізнесу",
+     "href": "https://englishoffice.ua/news/corporate/english-for-ukrainian-companies-in-2026-what-level-is-needed-for-business/",
+     "cat": "Корпоратив",
+     "date": "22.05.2026",
+     "img": "/uploads/media/news_preview/0001/02/thumb_1750_news_preview_normal.png",
+     "text": "У 2026 році знання англійської мови перестало бути просто перевагою — для українських компаній це інструмент ефективної роботи на глобальному ринку. Від переговорів з міжнародними партнерами до написання звітів і презентацій — корпоративна англійська допомагає бізнесу діяти швидко, точно та впевнено."
+    }
+   ]
+  }
+ ],
+ "breadcrumbs": [
+  "Головна",
+  "Головна",
+  "Блог про вивчення англійської мови"
+ ]
+}

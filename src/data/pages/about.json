@@ -1,0 +1,150 @@
+{
+ "title": "Про школу | Школа англійської мови EnglishOffice",
+ "description": "Про школу на сайті EnglishOffice ⚡ Низькі ціни ❗ Залиште заявку зараз і отримаєте перше заняття безкоштовно.",
+ "blocks": [
+  {
+   "type": "h",
+   "level": 1,
+   "text": "Про школу"
+  },
+  {
+   "type": "text",
+   "html": ""
+  },
+  {
+   "type": "text",
+   "html": "<h3> </h3> <h3><strong>We make your English perfect<br/> for successful business and career!</strong></h3>"
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "EnglishOffice — це:"
+  },
+  {
+   "type": "why",
+   "items": [
+    "Професійні викладачі з міжнародними сертифікатами від Cambridge English",
+    "Ефективні програми підготовки за міжнародними стандартами CEFR",
+    "<a href=\"https://www.youtube.com/watch?v=Xo_ZB7E9ZaQ\">Оnline платформа</a> для ефективної роботи з лексикою та граматикою",
+    "Підтримка, моніторинг і контроль вашого прогресу навчання методистом"
+   ]
+  },
+  {
+   "type": "stats",
+   "items": [
+    {
+     "n": "22",
+     "label": "Містах України"
+    },
+    {
+     "n": "1400",
+     "label": "Студентів на місяць"
+    },
+    {
+     "n": "2800",
+     "label": "Групових занять в місяць"
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "Наші цінності"
+  },
+  {
+   "type": "list",
+   "items": [
+    {
+     "title": "Efficiency",
+     "html": ""
+    },
+    {
+     "title": "Personalization",
+     "html": ""
+    },
+    {
+     "title": "Responsibility",
+     "html": ""
+    }
+   ]
+  },
+  {
+   "type": "teachers",
+   "heading": "Наші викладачі",
+   "slugs": [
+    "teacher-anastasia-eng-englishoffice",
+    "teacher-vladyslava",
+    "teacher-karine-englishoffice-t",
+    "teacher-anzhela",
+    "teacher-kateryna-eo",
+    "teacher-sofia-eo",
+    "teacher-elizabeth-p-eng-englishoffice",
+    "teacher-kristopher",
+    "teacher-joshua",
+    "teacher-nadiia"
+   ],
+   "names": [
+    "Анастасія",
+    "Владислава",
+    "Карине",
+    "Анжела",
+    "Катерина",
+    "Софія",
+    "Елізабет",
+    "Kristopher",
+    "Joshua",
+    "Надія"
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "Робота для викладачів"
+  },
+  {
+   "type": "sub",
+   "text": "Запрошуємо на роботу викладачів англійської мови для проведення індивідуальних і групових занять в онлайн або офлайн"
+  },
+  {
+   "type": "list",
+   "items": [
+    {
+     "title": "Інформація про вакансії",
+     "html": "<a href=\"https://www.work.ua/ru/jobs/by-company/228592/\">Дізнатися більше </a>"
+    },
+    {
+     "title": "Задати питання",
+     "html": "<a href=\"mailto:info@englishoffice.com.ua\">hr@englishoffice.com.ua</a>"
+    },
+    {
+     "title": "Зателефонувати",
+     "html": "<a href=\"tel:+380675632409\">+38 (067) 563 24 09</a>"
+    }
+   ]
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "text": "Контакти"
+  },
+  {
+   "type": "sub",
+   "text": "Працюємо щодня з 9:00 до 20:00 за київським часом, заняття проводимо у зручний для клієнта час. Зв'яжіться з нами будь-яким зручним способом через Viber, Telegram або WhatsApp"
+  },
+  {
+   "type": "row",
+   "html": "<h3> </h3> <h3><strong>Онлайн напрямок</strong></h3> <p>Навчаємо дітей з 12 років і дорослих<strong><strong></strong></strong></p> <p> <a href=\"tel:+380675632409\">+38 (067) 563 24 09</a> </p> <p><strong><a href=\"mailto:info@englishoffice.com.ua\">info@englishoffice.com.ua</a></strong></p>  <h3><strong>Навчання у Польщі</strong></h3> <p>Навчаємо дітей з 12 років та дорослих в онлайн форматі<strong><strong></strong></strong></p> <p> <a href=\"tel:+48664208689\">+48 664 208 689</a></p> <p><strong><a href=\"mailto:info@englishoffice.com.ua\">info@englishoffice.com.ua</a></strong></p> <h3><br/> </h3> <h3><strong>Корпоративне навчання</strong></h3> <p>Заняття проходять з можливістю виїзду викладача на територію замовника або в онлайн форматі</p> <p> <a href=\"tel:+380675632409\">+38 (067) 563 24 09</a> </p> <p><strong><a href=\"mailto:info@englishoffice.com.ua\">info@englishoffice.com.ua</a></strong></p> <p><br/> </p>",
+   "imgs": [
+    "/uploads/elfinder/messengers_EO.png",
+    "/uploads/elfinder/messengers_EO.png",
+    "/uploads/elfinder/messengers_EO.png",
+    "/uploads/elfinder/Contacts_EO_img.png"
+   ]
+  }
+ ],
+ "breadcrumbs": [
+  "Головна",
+  "Головна",
+  "Про школу"
+ ]
+}

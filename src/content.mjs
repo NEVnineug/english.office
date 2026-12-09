@@ -1,22 +1,28 @@
-// Увесь контент взято з макету «EO. Landing» (Figma/PDF) поточного сайту English Office.
-// Тут нічого не вигадано: де в оригіналі були плейсхолдери, ми структурували наявні факти
-// з SEO-тексту сторінки або залишили місце для наповнення (див. README → «Що треба заповнити»).
+// Контент головної взято з макету «EO. Landing» (Figma/PDF); контент внутрішніх сторінок,
+// ціни, викладачі, кейси та контакти — з чинного сайту englishoffice.ua (див. src/data/,
+// tools/import_from_site.py). Нічого не вигадано.
 
 export const SITE = {
   name: 'English Office',
-  url: 'https://englishoffice.com.ua',
+  url: 'https://englishoffice.ua',
   phone: '+38 (067) 563 24 09',
   phoneHref: 'tel:+380675632409',
+  phonePl: '+48 664 208 689',
+  phonePlHref: 'tel:+48664208689',
   email: 'info@englishoffice.com.ua',
+  hrEmail: 'hr@englishoffice.com.ua',
+  hours: 'Працюємо щодня з 9:00 до 20:00 за київським часом',
+  platform: 'https://online.englishoffice.com.ua/',
+  levelTest: 'https://englishoffice.ua/tests/',
+  vacancies: 'https://www.work.ua/ru/jobs/by-company/228592/',
   founded: 2004,
   cambridgeSince: 2016,
-  // Посилання на соцмережі та Telegram в макеті є (іконки), але URL не вказані.
-  // Додайте реальні адреси — іконки з'являться автоматично. Порожні значення не виводяться.
+  // Соцмережі з чинного сайту. Порожні значення не виводяться.
   social: {
-    telegram: '',
-    youtube: '',
-    facebook: '',
-    instagram: '',
+    telegram: 'https://t.me/englishofficeua',
+    youtube: 'https://www.youtube.com/@englishoffice_school/',
+    facebook: 'https://www.facebook.com/englishoffice.ua/',
+    instagram: 'https://www.instagram.com/englishoffice_school/',
     tiktok: '',
     linkedin: '',
   },
@@ -121,22 +127,6 @@ export const STEPS = [
 
 // Тарифи з макету (локальний викладач · індивідуально 50 хв · General).
 // У макеті суми «Вартість знижок» не сходилися з цінами — економію перераховано з цін за урок.
-export const PRICING = {
-  basePrice: 610,
-  lessons: 8,
-  tiers: [
-    { id: 'basic', name: 'Basic', students: 'до 9 студентів', price: 610 },
-    { id: 'populars', name: 'Populars', students: '10–14 студентів', price: 549, popular: true,
-      bonus: '1 місяць доступу до спікінг-клабів, Self-study курсів та активностей' },
-    { id: 'expanded', name: 'Expanded', students: 'від 15 студентів', price: 519 },
-  ],
-};
-
-export const CASES = [
-  { slug: 'privatbank', company: 'Privat Bank' },
-  { slug: 'ruby-garage', company: 'Ruby Garage' },
-  { slug: 'linde-gas', company: 'Linde Gas' },
-];
 
 // FAQ складено з фактів SEO-тексту оригінальної сторінки (у макеті були плейсхолдери «Питання 1»).
 export const FAQ = [
@@ -185,39 +175,41 @@ export const NAV = {
   ],
 };
 
+// Підвал — за структурою чинного сайту. Зовнішні посилання позначено повним URL.
 export const FOOTER = [
   {
     title: 'Курси англійської мови',
     links: [
       ['index.html', 'Корпоративна англійська'],
       ['testing.html', 'Тестування співробітників'],
-      ['speaking.html', 'Інтенсивний speaking-курс'],
       ['trainings.html', 'Корпоративні тренінги'],
-      ['general.html', 'Загальний курс'],
-      ['kids.html', 'Для школярів'],
+      ['speaking.html', 'Інтенсивний speaking-курс'],
       ['business.html', 'Бізнес курс'],
       ['exams.html', 'Іспити'],
+      ['general.html', 'Загальний курс'],
+      ['kids.html', 'Для школярів'],
     ],
   },
   {
     title: 'Студентам',
     links: [
-      ['platform.html', 'Online платформа'],
-      ['english-test.html', 'Тест з англійської'],
+      ['study-poland.html', 'Навчання у Польщі'],
+      ['study-europe.html', 'Навчання у Європі'],
       ['pricing.html', 'Вартість'],
       ['payment.html', 'Оплатити online'],
-      ['terms.html', 'Умови надання послуг'],
-      ['contacts.html', 'Наші контакти'],
+      ['https://online.englishoffice.com.ua/', 'Online платформа'],
+      ['english-test.html', 'Тест з англійської'],
     ],
   },
   {
     title: 'English Office',
     links: [
-      ['about.html', 'Про нас'],
-      ['poland.html', 'Навчання у Польщі'],
-      ['europe.html', 'Навчання у Європі'],
-      ['gift.html', 'Подаруй англійську'],
+      ['about.html', 'Про школу'],
+      ['teachers.html', 'Наші викладачі'],
+      ['terms.html', 'Умови навчання'],
       ['blog.html', 'Блог'],
+      ['gift.html', 'Подаруй англійську'],
+      ['contacts.html', 'Наші контакти'],
     ],
   },
 ];

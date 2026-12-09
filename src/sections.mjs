@@ -1,0 +1,448 @@
+// Секції внутрішніх сторінок. Дані — з src/data (імпорт з чинного сайту englishoffice.ua).
+import { readFileSync } from 'node:fs';
+import { icon } from './icons.mjs';
+import { SITE } from './content.mjs';
+import { esc, img, cta, clean, stripTags } from './lib.mjs';
+
+/* ------------------------------------------------------------------ data */
+const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+export const loadPage = (name) => read(`./data/pages/${name}.json`);
+export const TEACHERS = read('./data/teachers.json');
+export const findBlock = (page, type) => page.blocks.find((b) => b.type === type);
+
+// Переваги викладачів — дослівно з блоку «Наші викладачі» чинного сайту.
+export const TEACHER_ADV = [
+  ['cap', 'Мають філологічну освіту і необхідну кваліфікацію'],
+  ['sparkle', 'З досвідом і бажанням навчати'],
+  ['award', 'Мають міжнародні сертифікати з англійської мови'],
+];
+
+/* ------------------------------------------------------------------ helpers */
+const isExternal = (href) => /^https?:\/\//.test(href) && !href.startsWith(SITE.url + '/#');
+
+// Приводимо HTML з CMS до чистого вигляду: без емодзі, порожніх заголовків, з безпечними зовнішніми посиланнями.
+export function rich(html = '') {
+  let h = String(html)
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '')
+    .replace(/<h3>(\s|<br\/?>)*<\/h3>/g, '')
+    .replace(/<strong>\s*<\/strong>/g, '')
+    .replace(/<p>(\s|<br\/?>)*<\/p>/g, '')
+    .replace(/<a href="(https?:[^"]+)">/g, (m, href) => `<a href="${href}" target="_blank" rel="noopener">`)
+    .replace(/<a>([^<]*)<\/a>/g, '$1')
+    .replace(/<a [^>]*>\s*(<a [^>]*>[^<]*<\/a>)\s*<\/a>/g, '$1')
+    .trim();
+  return h;
+}
+
+const slugify = (s) => stripTags(s).toLowerCase().replace(/[^a-zа-яіїєґ0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 40) || 'section';
+
+let uid = 0;
+export const nextId = (prefix) => `${prefix}-${++uid}`;
+
+const headBlock = (title, id, { aside = '', light = false, sub = '' } = {}) => `
+    <div class="section-head${aside ? ' section-head--split' : ''}">
+      <div>
+        <h2 class="h2" id="${id}">${title}</h2>
+        ${sub ? `<p class="section-head__sub${light ? ' section-head__sub--light' : ''}">${sub}</p>` : ''}
+      </div>
+      ${aside ? `<div class="section-head__aside">${aside}</div>` : ''}
+    </div>`;
+
+/* ------------------------------------------------------------------ price matrix */
+const curShort = (cur = '') => cur.split('/')[0].trim();
+let pmSeq = 0;
+
+export function priceMatrix(data, { id = nextId('price'), title, lead = '', source = 'pricing', heading = 'h2', context = '' } = {}) {
+  const n = ++pmSeq;
+  const T = data.teachers;
+  const radios = (name, opts, legend, attr = '') => `
+    <fieldset class="seg"${attr}>
+      <legend class="visually-hidden">${legend}</legend>
+      ${opts.map((o, i) => `<label class="seg__opt"><input type="radio" name="${name}" value="${i}"${i === 0 ? ' checked' : ''}><span>${esc(o)}</span></label>`).join('')}
+    </fieldset>`;
+
+  const controls = [];
+  if (T.length > 1) controls.push(`<div class="pm__group" data-pm-teacher>${radios(`pm${n}-t`, T.map((t) => t.teacher), 'Викладач')}</div>`);
+  T.forEach((t, i) => {
+    if (t.programs.length > 1) controls.push(`<div class="pm__group" data-pm-progs="${i}">${radios(`pm${n}-p${i}`, t.programs.map((p) => p.program), 'Програма')}</div>`);
+    t.programs.forEach((p, j) => {
+      if (p.formats.length > 1) controls.push(`<div class="pm__group" data-pm-fmts="${i}-${j}">${radios(`pm${n}-f${i}-${j}`, p.formats.map((f) => f.format), 'Формат занять')}</div>`);
+    });
+  });
+
+  const card = (c, label) => {
+    const cur = curShort(c.cur);
+    const note = `${context ? context + ' · ' : ''}${label} · ${c.lessons}${c.students ? ', ' + c.students : ''} · ${c.price} ${c.cur}`;
+    const disc = c.discount ? c.discount.replace('-', '−') : '';
+    return `
+      <article class="price-card${c.popular ? ' price-card--popular' : ''}">
+        <div class="price-card__tags">
+          ${c.popular ? `<span class="tag tag--red">${icon('star', 'icon icon--xs')} Популярний</span>` : ''}
+          ${disc ? `<span class="tag">${disc}</span>` : ''}
+          ${c.time ? `<span class="tag tag--muted">${icon('clock', 'icon icon--xs')} ${esc(c.time)}</span>` : ''}
+        </div>
+        <h3 class="price-card__name">${esc(c.lessons)}</h3>
+        ${c.students ? `<p class="price-card__meta">${esc(c.students)}</p>` : ''}
+        <p class="price-card__price"><strong>${esc(c.price)}</strong> ${esc(cur)} / урок ${c.old ? `<s aria-label="Без знижки ${esc(c.old)} ${esc(cur)}">${esc(c.old)} ${esc(cur)}</s>` : ''}</p>
+        ${c.total ? `<dl class="price-card__sum"><div><dt>Вартість пакету</dt><dd>${esc(c.total)}</dd></div></dl>` : ''}
+        ${cta('Обрати', { title: 'Запис на демо-урок', source, note, cls: c.popular ? 'btn--accent btn--block' : 'btn--primary btn--block' })}
+        ${c.bonus ? `<p class="price-card__bonus">${icon('gift', 'icon icon--sm')}<span>${esc(clean(c.bonus))}</span></p>` : ''}
+      </article>`;
+  };
+
+  const panels = [];
+  T.forEach((t, i) => t.programs.forEach((p, j) => p.formats.forEach((f, k) => {
+    const label = [t.teacher, p.program, f.format].filter(Boolean).join(' · ');
+    panels.push(`
+    <div class="pm__panel" data-pm-panel="${i}-${j}-${k}"${i + j + k ? ' hidden' : ''}>
+      <p class="pm__caption">${esc(label)}</p>
+      <div class="pricing__cards">${f.cards.map((c) => card(c, label)).join('')}</div>
+    </div>`);
+  })));
+
+  return `
+<div class="pricing pm" data-pm>
+  <div class="pricing__head">
+    <${heading} class="${heading === 'h3' ? 'h3 pm__h' : 'h2'}" id="${id}">${title || esc(data.title)}</${heading}>
+    ${lead ? `<p class="pricing__lead">${lead}</p>` : ''}
+  </div>
+  ${controls.length ? `<div class="pricing__controls">${controls.join('')}</div>` : ''}
+  <div class="pm__panels" aria-live="polite">${panels.join('')}</div>
+  <p class="pricing__note">Ціни — з чинного прайсу English Office. Остаточну вартість і графік менеджер підтвердить після демо-уроку.</p>
+</div>`;
+}
+
+// Мінімальна ціна за урок у прайсі — для бейджа «від … за урок».
+export function minPrice(data) {
+  let best = null;
+  data.teachers.forEach((t) => t.programs.forEach((p) => p.formats.forEach((f) => f.cards.forEach((c) => {
+    const v = Number(c.price);
+    if (v && (!best || v < best.v)) best = { v, cur: curShort(c.cur) };
+  }))));
+  return best;
+}
+
+/* ------------------------------------------------------------------ why band */
+const whyIcon = (t) => {
+  const s = stripTags(t).toLowerCase();
+  if (/викладач|сертифікован/.test(s)) return 'award';
+  if (/платформ/.test(s)) return 'laptop';
+  if (/telegram|телеграм/.test(s)) return 'telegram';
+  if (/підтримк|моніторинг|прогрес/.test(s)) return 'chart';
+  if (/cefr|програм/.test(s)) return 'globe';
+  if (/хвилин|швидко/.test(s)) return 'clock';
+  return 'sparkle';
+};
+
+export function whyBand(items, { title = 'Чому English Office', id = nextId('why') } = {}) {
+  return `
+<section class="sheet sheet--ink why" aria-labelledby="${id}">
+  <div class="container">
+    <h2 class="h2 why__title" id="${id}">${title}</h2>
+    <ul class="why__grid">
+      ${items.map((t, i) => `
+      <li class="why__item reveal" style="--d:${i * 70}ms">
+        <span class="why__ic">${icon(whyIcon(t))}</span>
+        <p>${rich(t)}</p>
+      </li>`).join('')}
+    </ul>
+  </div>
+</section>`;
+}
+
+/* ------------------------------------------------------------------ tabs (generic) */
+export function tabsUi(tabs, { name, vertical = false, labelledby = '', cls = '', panelExtra = () => '' } = {}) {
+  const base = nextId(name || 'tabs');
+  return `
+<div class="tabs${vertical ? ' tabs--vertical' : ''}${cls ? ' ' + cls : ''}" data-tabs>
+  <div class="tabs__list" role="tablist"${labelledby ? ` aria-labelledby="${labelledby}"` : ''}${vertical ? ' aria-orientation="vertical"' : ''}>
+    ${tabs.map((t, i) => `<button type="button" role="tab" class="tabs__tab" id="${base}-t${i}" aria-controls="${base}-p${i}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ''}>${t.label}</button>`).join('')}
+  </div>
+  <div class="tabs__panels">
+    ${tabs.map((t, i) => `
+    <div class="tabs__panel" role="tabpanel" id="${base}-p${i}" aria-labelledby="${base}-t${i}" tabindex="0"${i ? ' hidden' : ''}>
+      <p class="tabs__nojs" aria-hidden="true">${stripTags(t.label)}</p>
+      ${t.html}
+      ${panelExtra(t, i)}
+    </div>`).join('')}
+  </div>
+</div>`;
+}
+
+// «Ваша мета навчання»: вертикальні вкладки з описом програми.
+export function goalsSection(block, { title, id = nextId('goals'), source = 'goals' } = {}) {
+  const tabs = block.tabs.map((t) => ({ label: esc(t.label), html: `<div class="prose">${rich(t.html)}</div>`, more: t.more, raw: t.label }));
+  return `
+<section class="section goals" aria-labelledby="${id}">
+  <div class="container">
+    ${headBlock(title || esc(block.heading || 'Ваша мета навчання'), id, { aside: 'Оберіть ціль — покажемо програму. Рівень визначимо на безкоштовному демо-уроці.' })}
+    ${tabsUi(tabs, { name: 'goal', vertical: true, labelledby: id, panelExtra: (t) => `
+      <div class="tabs__actions">
+        ${cta('Запис на демо-урок', { source, note: `Мета: ${stripTags(t.raw)}`, cls: 'btn--primary' })}
+        ${t.more ? `<a class="link-more" href="${esc(t.more)}"${isExternal(t.more) ? ' target="_blank" rel="noopener"' : ''}>Детальніше про програму ${icon('arrow-up-right', 'icon icon--sm')}</a>` : ''}
+      </div>` })}
+  </div>
+</section>`;
+}
+
+// Довільні вкладки з текстом («Курс включає», «Особливості курсу»).
+export function featureTabs(block, { title, id = nextId('ftabs'), surface = false } = {}) {
+  const tabs = block.panes.map((p) => ({ label: esc(clean(p.title || '')), html: `<div class="prose">${rich(p.html)}</div>` }));
+  return `
+<section class="${surface ? 'sheet sheet--surface ' : ''}section ftabs" aria-labelledby="${id}">
+  <div class="container">
+    ${headBlock(title || esc(block.heading || ''), id)}
+    ${tabsUi(tabs, { name: 'ft', labelledby: id, cls: 'tabs--card' })}
+  </div>
+</section>`;
+}
+
+/* ------------------------------------------------------------------ steps / checks / features */
+export function stepsSection(items, { title = 'Як почати навчання', id = nextId('steps'), source = 'steps', button = 'Залишити заявку' } = {}) {
+  return `
+<section class="sheet sheet--surface flow" aria-labelledby="${id}">
+  <div class="container">
+    ${headBlock(title, id, { aside: cta(button, { title: 'Запис на демо-урок', source, cls: 'btn--primary' }) })}
+    <ol class="flow__grid">
+      ${items.map((it, i) => `
+      <li class="flow__step reveal" style="--d:${i * 80}ms">
+        <span class="step__num">${i + 1}</span>
+        ${it.title ? `<h3 class="step__title">${esc(clean(it.title))}</h3>` : ''}
+        <div class="flow__text">${rich(it.html) || ''}</div>
+      </li>`).join('')}
+    </ol>
+  </div>
+</section>`;
+}
+
+export function checksSection(items, { title, id = nextId('checks') } = {}) {
+  return `
+<section class="section section--tight" aria-labelledby="${id}">
+  <div class="container checks">
+    <h2 class="h2" id="${id}">${title}</h2>
+    <ul class="checks__list">
+      ${items.map((it, i) => `<li class="reveal" style="--d:${i * 60}ms"><span class="checks__ic">${icon('check', 'icon icon--sm')}</span><div>${it.title ? `<strong>${esc(clean(it.title))}</strong>` : ''}${rich(it.html)}</div></li>`).join('')}
+    </ul>
+  </div>
+</section>`;
+}
+
+export function featuresSection(items, { title, id = nextId('feat') } = {}) {
+  return `
+<section class="section features" aria-labelledby="${id}">
+  <div class="container">
+    ${headBlock(title, id)}
+    <ol class="features__grid">
+      ${items.map((it, i) => `
+      <li class="feature reveal" style="--d:${(i % 3) * 70}ms">
+        <span class="feature__num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+        <h3 class="feature__title">${esc(clean(it.title))}</h3>
+        ${it.html ? `<div class="feature__text">${rich(it.html)}</div>` : ''}
+      </li>`).join('')}
+    </ol>
+  </div>
+</section>`;
+}
+
+/* ------------------------------------------------------------------ numbers */
+export function numbersSection(items, { title = 'Нам довіряють', id = nextId('nums') } = {}) {
+  return `
+<section class="section section--tight numbers" aria-labelledby="${id}">
+  <div class="container numbers__inner">
+    <h2 class="h2 numbers__title" id="${id}">${title}</h2>
+    <ul class="numbers__list" data-stats>
+      ${items.map((s) => `<li class="numbers__item"><span class="numbers__v" data-count="${esc(s.n)}">${esc(s.n)}</span><span class="numbers__k">${esc(clean(s.label))}</span></li>`).join('')}
+    </ul>
+  </div>
+</section>`;
+}
+
+/* ------------------------------------------------------------------ teachers */
+const tById = (slug) => TEACHERS.find((t) => t.slug === slug);
+const teacherAlt = (t) => `Викладач English Office ${t.name}`;
+
+export function teachersSection(slugs, { title = 'Наші викладачі', id = nextId('teachers'), source = 'teachers' } = {}) {
+  const list = (slugs && slugs.length ? slugs.map(tById) : TEACHERS).filter(Boolean);
+  const track = nextId('ttrack');
+  return `
+<section class="sheet sheet--surface tteam" aria-labelledby="${id}">
+  <div class="container">
+    <div class="section-head section-head--split">
+      <h2 class="h2" id="${id}">${title} <span class="h2__count">${TEACHERS.length}</span></h2>
+      <ul class="tteam__adv">${TEACHER_ADV.map(([ic, t]) => `<li>${icon(ic, 'icon icon--sm')}<span>${t}</span></li>`).join('')}</ul>
+    </div>
+    <div class="tteam__bar">
+      <a class="link-more" href="teachers.html">Усі викладачі ${icon('arrow-right', 'icon icon--sm')}</a>
+      <div class="cases__nav">
+        <button type="button" class="round-btn round-btn--light" data-scroll="${track}" data-dir="-1" aria-label="Попередні викладачі">${icon('arrow-left', 'icon icon--sm')}</button>
+        <button type="button" class="round-btn round-btn--light" data-scroll="${track}" data-dir="1" aria-label="Наступні викладачі">${icon('arrow-right', 'icon icon--sm')}</button>
+      </div>
+    </div>
+    <ul class="tteam__track" data-scroll-track="${track}">
+      ${list.map((t) => `
+      <li class="tcard">
+        <div class="tcard__photo">${img(t.img, teacherAlt(t), 480, 382)}</div>
+        <div class="tcard__body">
+          <div class="tcard__top"><h3 class="tcard__name">${esc(t.name)}</h3>${t.level ? `<span class="tcard__level" title="Рівень англійської">${esc(t.level)}</span>` : ''}</div>
+          ${t.quote ? `<p class="tcard__quote">«${esc(clean(t.quote))}»</p>` : ''}
+          <dl class="tcard__facts">
+            ${['Досвід', 'Сертифікат'].filter((k) => t.info[k]).map((k) => `<div><dt>${k}</dt><dd>${esc(clean(t.info[k]))}</dd></div>`).join('')}
+          </dl>
+          <a class="tcard__more" href="teachers.html#${esc(t.slug)}">Профіль викладача ${icon('arrow-right', 'icon icon--xs')}</a>
+        </div>
+      </li>`).join('')}
+      <li class="tcard tcard--cta">
+        <div class="tcard__body">
+          <p class="eyebrow">Підбір викладача</p>
+          <h3 class="h3">Підберемо викладача під ваш рівень і цілі</h3>
+          ${cta('Підібрати викладача', { title: 'Підібрати викладача', source, cls: 'btn--primary btn--block' })}
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>`;
+}
+
+export function teacherProfile(t) {
+  return `
+<article class="tprofile reveal" id="${esc(t.slug)}" aria-labelledby="${esc(t.slug)}-name">
+  <div class="tprofile__media">
+    ${img(t.img, teacherAlt(t), 480, 382)}
+    ${t.level ? `<div class="tprofile__level"><span>Рівень</span><ol class="lvl">${['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((l) => `<li${l === t.level ? ' class="is-on" aria-current="true"' : ''}>${l}</li>`).join('')}</ol></div>` : ''}
+  </div>
+  <div class="tprofile__body">
+    <h2 class="tprofile__name" id="${esc(t.slug)}-name">${esc(t.name)}</h2>
+    ${t.quote ? `<blockquote class="tprofile__quote">${icon('quote', 'icon')}<p>${esc(clean(t.quote))}</p></blockquote>` : ''}
+    <dl class="tprofile__facts">
+      ${['Освіта', 'Досвід', 'Сертифікат', 'Тренінги'].filter((k) => t.info[k]).map((k) => `<div><dt>${k}</dt><dd>${esc(clean(t.info[k]))}</dd></div>`).join('')}
+    </dl>
+    ${t.about.length ? `<ul class="tprofile__about">${t.about.map((a) => `<li>${esc(clean(a))}</li>`).join('')}</ul>` : ''}
+    ${t.programs.length ? `<p class="tprofile__k">Викладає</p><ul class="tprofile__progs">${t.programs.map((p) => `<li class="chip">${esc(clean(p))}</li>`).join('')}</ul>` : ''}
+    ${cta(`Записатися до викладача`, { title: 'Запис на демо-урок', source: 'teacher-profile', note: `Бажаний викладач: ${t.name} (${t.slug})`, cls: 'btn--primary' })}
+  </div>
+</article>`;
+}
+
+/* ------------------------------------------------------------------ cases */
+const CASE_LOGO = {
+  RubyGarage: 'ruby-garage', 'Privat Bank': 'privatbank', Interpipe: 'interpipe', Weelorum: 'weelorum',
+  'Mas Seeds': 'mas-seeds', 'Overonix Technologies': 'overonix', 'Linde Gas': 'linde-gas',
+};
+
+export function casesSection(block, { title = 'Компанії, які вчать англійську з нами', id = nextId('cases'), source = 'cases' } = {}) {
+  const tabs = block.items.map((c) => ({
+    label: `<span class="logo-tab"><img src="assets/img/logos/${CASE_LOGO[c.name] || 'privatbank'}.webp" alt="" width="40" height="40" loading="lazy"></span><span>${esc(c.name)}</span>`,
+    html: `
+      <div class="case-story">
+        <div class="case-story__about">
+          <img class="case-story__logo" src="assets/img/logos/${CASE_LOGO[c.name] || 'privatbank'}.webp" alt="${esc(c.name)}" width="120" height="120" loading="lazy">
+          <div class="prose prose--light">${rich(c.about)}</div>
+        </div>
+        <div class="case-story__main">
+          <p class="eyebrow eyebrow--light">Кейс</p>
+          <h3 class="h3">${esc(c.title)}</h3>
+          <div class="prose prose--light">${rich(c.html)}</div>
+          ${cta('Хочу так само', { title: 'Обговорити навчання для команди', source, note: `Цікавить кейс ${c.name}`, cls: 'btn--accent' })}
+        </div>
+      </div>`,
+  }));
+  return `
+<section class="sheet sheet--ink cases-tabs" aria-labelledby="${id}">
+  <div class="container">
+    ${headBlock(title, id, { aside: '<p class="muted-light">Реальні історії співпраці з компаніями — від IT до металургії.</p>' })}
+    ${tabsUi(tabs, { name: 'case', labelledby: id, cls: 'tabs--dark' })}
+  </div>
+</section>`;
+}
+
+/* ------------------------------------------------------------------ videos */
+const ytId = (src = '') => (src.match(/embed\/([\w-]{6,})/) || [])[1];
+
+export function videosSection(block, { title = 'Відгуки клієнтів', id = nextId('videos') } = {}) {
+  const items = block.items.filter((v) => ytId(v.src));
+  return `
+<section class="section videos" aria-labelledby="${id}">
+  <div class="container">
+    ${headBlock(title, id, { aside: 'Керівники та HR компаній — про навчання команд з English Office.' })}
+    <ul class="videos__grid">
+      ${items.map((v, i) => `
+      <li class="vcard reveal" style="--d:${i * 70}ms">
+        <div class="video" data-video="${ytId(v.src)}" data-title="${esc(v.title)}">
+          <button type="button" class="video__btn" aria-label="Відтворити відео: ${esc(v.title)}">
+            <img class="video__thumb" src="https://i.ytimg.com/vi/${ytId(v.src)}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" onerror="this.remove()">
+            <span class="video__play">${icon('play')}</span>
+          </button>
+        </div>
+        <p class="vcard__name">${esc(v.title)}</p>
+        <p class="vcard__role">${esc(v.text)}</p>
+      </li>`).join('')}
+    </ul>
+  </div>
+</section>`;
+}
+
+/* ------------------------------------------------------------------ exam types */
+export function examTypesSection(block, { id = nextId('exams') } = {}) {
+  const tabs = block.tabs.map((t) => ({ label: esc(t.alt || ''), html: `<div class="prose">${rich(t.html)}</div>` }));
+  return `
+<section class="section" aria-labelledby="${id}">
+  <div class="container">
+    ${headBlock(esc(block.heading), id)}
+    ${tabsUi(tabs, { name: 'exam', labelledby: id, cls: 'tabs--card' })}
+  </div>
+</section>`;
+}
+
+/* ------------------------------------------------------------------ faq */
+export function faqSection(items, { title = 'Актуальні питання', id = nextId('faq') } = {}) {
+  return `
+<section class="section section--tight faq" aria-labelledby="${id}">
+  <div class="container faq__grid">
+    <div class="faq__side">
+      <h2 class="h2" id="${id}">${title}</h2>
+      <div class="ask-card">
+        <p class="ask-card__title">Не знайшли відповідь?</p>
+        <p>${esc(SITE.hours)}. Зателефонуйте або напишіть у месенджер.</p>
+        <a class="ask-card__link" href="${SITE.phoneHref}">${icon('phone', 'icon icon--sm')}${SITE.phone}</a>
+        <a class="ask-card__link" href="mailto:${SITE.email}">${icon('mail', 'icon icon--sm')}${SITE.email}</a>
+        <a class="ask-card__link" href="${SITE.social.telegram}" target="_blank" rel="noopener">${icon('telegram', 'icon icon--sm')}Telegram</a>
+      </div>
+    </div>
+    <div class="faq__list">
+      ${items.map((f, i) => `
+      <details class="faq__item"${i === 0 ? ' open' : ''}>
+        <summary class="faq__q"><span>${esc(clean(f.q))}</span><span class="faq__icon">${icon('plus', 'icon icon--sm')}</span></summary>
+        <div class="faq__a">${rich(f.html)}</div>
+      </details>`).join('')}
+    </div>
+  </div>
+</section>`;
+}
+
+export const faqLd = (items) => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((f) => ({ '@type': 'Question', name: clean(f.q), acceptedAnswer: { '@type': 'Answer', text: stripTags(f.html) } })),
+});
+
+/* ------------------------------------------------------------------ long text (SEO) */
+export function longText(parts, { title, id = nextId('seo') } = {}) {
+  const body = parts.map((p) => `${p.title ? `<h3>${esc(clean(p.title))}</h3>` : ''}${rich(p.html)}`).join('');
+  if (!stripTags(body)) return '';
+  const tid = `${id}-text`;
+  return `
+<section class="section section--tight seo" aria-labelledby="${id}">
+  <div class="container">
+    <div class="seo__card">
+      <div class="seo__doodles" aria-hidden="true">
+        ${['arrow', 'keyboard', 'mouse', 'boss-mug', 'stapler', 'offer', 'growth'].map((d) => `<span class="doodle doodle--office-${d}"></span>`).join('')}
+      </div>
+      <h2 class="seo__title" id="${id}">${title}</h2>
+      <div class="seo__text" id="${tid}" data-collapsible>${body}</div>
+      <button type="button" class="seo__toggle" aria-expanded="false" aria-controls="${tid}" data-collapse-toggle><span>Читати ще</span>${icon('chevron-down', 'icon icon--sm')}</button>
+    </div>
+  </div>
+</section>`;
+}
+
+export { slugify };

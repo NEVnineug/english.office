@@ -192,31 +192,45 @@
     });
   });
 
-  /* ------------------------------------------------ pricing configurator */
-  $$('[data-pricing]').forEach((root) => {
-    const cards = $('[data-pricing-cards]', root);
-    const custom = $('[data-pricing-custom]', root);
-    const summary = $('[data-pricing-summary]', root);
-    const note = $('[data-pricing-note]', root);
-    const customCta = $('[data-pricing-cta]', root);
-    const labelOf = (name) => {
-      const input = root.querySelector(`input[name="${name}"]:checked`);
-      return input?.nextElementSibling.textContent.trim();
-    };
+  /* ------------------------------------------------ price matrix (викладач → програма → формат) */
+  $$('[data-pm]').forEach((root) => {
+    const picked = (group) => group?.querySelector('input:checked')?.value || '0';
     const update = () => {
-      const v = (n) => root.querySelector(`input[name="${n}"]:checked`)?.value;
-      const known = v('teacher') === 'local' && v('format') === 'ind50' && v('program') === 'general';
-      cards.hidden = !known;
-      note.hidden = !known;
-      custom.hidden = known;
-      if (!known) {
-        const text = [labelOf('teacher'), labelOf('format'), labelOf('program')].join(' · ');
-        summary.textContent = text;
-        customCta.dataset.note = `Параметри: ${text}`;
-      }
+      const t = picked($('[data-pm-teacher]', root));
+      $$('[data-pm-progs]', root).forEach((g) => { g.hidden = g.dataset.pmProgs !== t; });
+      const p = picked($(`[data-pm-progs="${t}"]`, root));
+      $$('[data-pm-fmts]', root).forEach((g) => { g.hidden = g.dataset.pmFmts !== `${t}-${p}`; });
+      const f = picked($(`[data-pm-fmts="${t}-${p}"]`, root));
+      $$('[data-pm-panel]', root).forEach((pn) => { pn.hidden = pn.dataset.pmPanel !== `${t}-${p}-${f}`; });
     };
     root.addEventListener('change', update);
     update();
+  });
+
+  /* ------------------------------------------------ tabs (WAI-ARIA) */
+  $$('[data-tabs]').forEach((root) => {
+    const list = $('.tabs__list', root);
+    const tabs = $$(':scope > .tabs__list > [role="tab"]', root);
+    const vertical = list.getAttribute('aria-orientation') === 'vertical';
+    const select = (tab, focus = false) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) tab.focus();
+      if (!vertical || window.innerWidth <= 1024) tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (e) => {
+        const next = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (next) { e.preventDefault(); select(tabs[(i + next + tabs.length) % tabs.length], true); }
+        if (e.key === 'Home') { e.preventDefault(); select(tabs[0], true); }
+        if (e.key === 'End') { e.preventDefault(); select(tabs[tabs.length - 1], true); }
+      });
+    });
   });
 
   /* ------------------------------------------------ reveal on scroll + counters */
@@ -290,7 +304,7 @@
       const id = box.dataset.video;
       const iframe = document.createElement('iframe');
       iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
-      iframe.title = 'Відео English Office: методика таблиць';
+      iframe.title = `Відео English Office: ${box.dataset.title || 'методика таблиць'}`;
       iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
       iframe.allowFullscreen = true;
       box.replaceChildren(iframe);
