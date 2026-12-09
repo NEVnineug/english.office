@@ -8,7 +8,7 @@ import {
 } from './content.mjs';
 import { esc, img, cta } from './lib.mjs';
 import { BUILD, stats, clientsMarquee, testingBand, leadSection, layout } from './layout.mjs';
-import { priceMatrix, loadPage, findBlock, TEACHERS, casesSection } from './sections.mjs';
+import { priceMatrix, loadPage, findBlock, TEACHERS, TEACHER_ADV, casesSection, teacherShowcase } from './sections.mjs';
 import { innerPages } from './inner.mjs';
 import { doodle } from './doodles.mjs';
 
@@ -181,25 +181,12 @@ ${casesSection(findBlock(loadPage('corporate'), 'cases'), { title: 'Наші к�
   <div class="container">
     <div class="section-head section-head--split">
       <h2 class="h2" id="teachers-title">Наші викладачі <span class="h2__count">${TEACHERS.length}</span></h2>
-      <p class="section-head__aside">Локальні викладачі та носії мови. Підберемо викладача під рівень, галузь і цілі вашої команди.</p>
+      <p class="section-head__aside">Локальні викладачі та носії мови з міжнародними сертифікатами. Підберемо викладача під рівень, галузь і цілі вашої команди.</p>
     </div>
-    <div class="teachers__grid">
-      <article class="teacher reveal">
-        <div class="teacher__photo">${img('teachers/kateryna.webp', 'Викладачка English Office Катерина', 436, 480)}</div>
-        <div class="teacher__info">
-          <h3 class="teacher__name">Катерина</h3>
-          <dl class="teacher__facts">
-            <div><dt>Освіта</dt><dd>Університет ім. Мечникова</dd></div>
-            <div><dt>Викладає з</dt><dd>2023</dd></div>
-          </dl>
-          <a class="link-more" href="teachers.html#teacher-kateryna-eng-eo">Профіль викладача ${icon('arrow-right', 'icon icon--sm')}</a>
-        </div>
-      </article>
-      <div class="teachers__side reveal" style="--d:100ms">
-        <ul class="avatars" aria-label="Команда викладачів English Office">
-          ${TEACHERS.filter((t) => t.slug !== 'teacher-kateryna-eng-eo').slice(0, 14).map((t) => `<li><a href="teachers.html#${esc(t.slug)}">${img(t.img, `${esc(t.name)}, викладач English Office`, 96, 76)}</a></li>`).join('')}
-        </ul>
-        <div class="method">
+    <div class="teachers__layout">
+      ${teacherShowcase()}
+      <aside class="teachers__side">
+        <div class="method reveal" style="--d:100ms">
           <p class="eyebrow">Методика</p>
           <p class="method__text">Комунікативний підхід і методика таблиць, робота з лексикою та граматикою на нашій онлайн-платформі, регулярний моніторинг прогресу.</p>
           <div class="video" data-video="${VIDEO_ID}">
@@ -210,11 +197,12 @@ ${casesSection(findBlock(loadPage('corporate'), 'cases'), { title: 'Наші к�
             </button>
           </div>
         </div>
-        <div class="teachers__actions">
-          ${cta('Обрати викладача', { title: 'Підібрати викладача', source: 'teachers', cls: 'btn--primary btn--lg' })}
+        <ul class="tteam__adv tteam__adv--col reveal" style="--d:160ms">${TEACHER_ADV.map(([ic, t]) => `<li>${icon(ic, 'icon icon--sm')}<span>${t}</span></li>`).join('')}</ul>
+        <div class="teachers__actions reveal" style="--d:200ms">
+          ${cta('Підібрати викладача', { title: 'Підібрати викладача', source: 'teachers', cls: 'btn--primary btn--lg' })}
           <a class="link-more" href="teachers.html">Усі ${TEACHERS.length} викладачів ${icon('arrow-right', 'icon icon--sm')}</a>
         </div>
-      </div>
+      </aside>
     </div>
   </div>
 </section>

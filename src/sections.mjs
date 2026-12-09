@@ -546,3 +546,46 @@ export function programSection(rows, { title = 'Програма курсу', so
   </div>
 </section>`;
 }
+
+
+/* ------------------------------------------------------------------ teachers showcase (головна) */
+// Викладачі для вітрини: з сертифікатом, освітою й програмами; серед них носії мови та рівні C1–C2.
+export const SHOWCASE = [
+  'teacher-karine-englishoffice-t', 'teacher-maxim-englishoffice', 'teacher-elizabeth-p-eng-englishoffice', 'teacher-kristopher',
+  'teacher-anna', 'teacher-michael', 'teacher-chris', 'teacher-yana-english-eo', 'teacher-sofia-eo', 'teacher-anzhela',
+  'teacher-kateryna-b', 'teacher-daria-english-eo',
+];
+
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+
+export function teacherShowcase(slugs = SHOWCASE, { labelledby = 'teachers-title' } = {}) {
+  const list = slugs.map((sl) => TEACHERS.find((t) => t.slug === sl)).filter(Boolean);
+  const tabs = list.map((t) => {
+    const progs = t.programs.map((x) => clean(x));
+    const shown = progs.slice(0, 4);
+    const rest = progs.length - shown.length;
+    const facts = ['Освіта', 'Досвід', 'Сертифікат'].filter((k) => t.info[k]);
+    return {
+      label: `<img class="tshow__ava" src="assets/img/${esc(t.img)}" alt="" width="48" height="48" loading="lazy"><span class="tshow__tabname">${esc(t.name)}</span>`,
+      html: `
+      <article class="tshow" aria-label="${esc(t.name)}, викладач English Office">
+        <div class="tshow__media">
+          ${img(t.img, teacherAlt(t), 480, 382)}
+          <span class="tshow__badge" aria-label="Рівень ${esc(t.level)}"><small>Рівень</small>${esc(t.level)}</span>
+        </div>
+        <div class="tshow__body">
+          <h3 class="tshow__name">${esc(t.name)}</h3>
+          <ol class="lvl lvl--sm" aria-label="Рівень викладача за шкалою CEFR">${LEVELS.map((l) => `<li${l === t.level ? ' class="is-on" aria-current="true"' : ''}>${l}</li>`).join('')}</ol>
+          ${t.quote ? `<blockquote class="tshow__quote">${icon('quote', 'icon')}<p>${esc(clean(t.quote))}</p></blockquote>` : ''}
+          <dl class="tshow__facts">${facts.map((k) => `<div><dt>${k}</dt><dd>${esc(clean(t.info[k]))}</dd></div>`).join('')}</dl>
+          ${shown.length ? `<ul class="tshow__chips" aria-label="Що викладає">${shown.map((x) => `<li>${esc(x)}</li>`).join('')}${rest > 0 ? `<li class="more">+${rest}</li>` : ''}</ul>` : ''}
+          <div class="tshow__actions">
+            ${cta('Записатися до викладача', { title: 'Запис на демо-урок', source: 'home-teacher', note: `Бажаний викладач: ${t.name} (${t.slug})`, cls: 'btn--primary' })}
+            <a class="link-more" href="teachers.html#${esc(t.slug)}">Повний профіль ${icon('arrow-right', 'icon icon--sm')}</a>
+          </div>
+        </div>
+      </article>`,
+    };
+  });
+  return `<div class="tshow-wrap">${tabsUi(tabs, { name: 'tshow', labelledby, cls: 'tabs--avatars' })}</div>`;
+}
