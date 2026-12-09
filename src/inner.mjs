@@ -7,7 +7,7 @@ import {
   loadPage, findBlock, TEACHERS, TEACHER_ADV, rich, nextId,
   priceMatrix, minPrice, whyBand, goalsSection, featureTabs, stepsSection, checksSection, featuresSection,
   numbersSection, teachersSection, teacherProfile, casesSection, videosSection, examTypesSection,
-  faqSection, faqLd, longText, tabsUi,
+  faqSection, faqLd, longText, tabsUi, programSection,
 } from './sections.mjs';
 
 /* ------------------------------------------------------------------ helpers */
@@ -202,15 +202,8 @@ function composePage(name, cfg) {
   let programRows = [];
   const flushProgram = () => {
     if (!programRows.length) return;
-    const id = nextId('program');
     const t = programRows[0].title ? esc(clean(programRows[0].title)) : 'Програма курсу';
-    rendered.push(`
-<section class="section program-sec" aria-labelledby="${id}">
-  <div class="container">
-    <div class="section-head"><h2 class="h2" id="${id}">${t}</h2></div>
-    <div class="program-cards">${programRows.map((r) => `<article class="program-card reveal"><div class="prose">${rich(r.html)}</div></article>`).join('')}</div>
-  </div>
-</section>`);
+    rendered.push(programSection(programRows, { title: t.replace(/\s+включає$/, ''), source: `${cfg.source}-program` }));
     programRows = [];
   };
   for (const part of body) {

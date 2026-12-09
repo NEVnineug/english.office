@@ -450,3 +450,85 @@ export function longText(parts, { title, id = nextId('seo') } = {}) {
 }
 
 export { slugify };
+
+/* ------------------------------------------------------------------ course program (Boost your Speaking) */
+// Розбирає рядки програми з CMS: <h3>колонка</h3> + пари <p><strong>група</strong></p><ul>…</ul>.
+function parseProgramRow(html) {
+  const h = rich(html);
+  const title = stripTags((h.match(/<h3>(.*?)<\/h3>/) || [])[1] || '');
+  const groups = [];
+  const re = /<p>(.*?)<\/p>\s*<ul>(.*?)<\/ul>/gs;
+  let m;
+  while ((m = re.exec(h))) {
+    const label = stripTags(m[1]).replace(/\s+/g, ' ').trim();
+    const items = (m[2].match(/<li>(.*?)<\/li>/gs) || []).map((li) => stripTags(li).replace(/\s+/g, ' ').trim()).filter(Boolean);
+    groups.push({ label, items });
+  }
+  return { title, groups };
+}
+
+// «Назва (Topic, Topic)» → { name, topics }. Пункти склеюємо, бо в CMS межі пунктів подекуди зсунуті.
+function topicCards(items) {
+  const joined = items.join(' ');
+  const out = [];
+  for (const m of joined.matchAll(/([^()]+?)\s*\(([^)]+)\)/g)) {
+    out.push({ name: m[1].trim(), topics: m[2].split(/,\s*/).map((t) => t.trim()).filter(Boolean) });
+  }
+  return out;
+}
+
+const plural = (n, one, few, many) => {
+  const a = n % 10, b = n % 100;
+  return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
+};
+
+export function programSection(rows, { title = 'Програма курсу', source = 'program' } = {}) {
+  const cols = rows.map((r) => parseProgramRow(r.html));
+  const topicsCol = cols.find((c) => /тем/i.test(c.title)) || cols[0];
+  const vocabCol = cols.find((c) => c !== topicsCol) || { title: '', groups: [] };
+  const id = nextId('program');
+  const ICONS = ['globe', 'building'];
+  const totalBlocks = topicsCol.groups.reduce((n, g) => n + topicCards(g.items).length, 0);
+  const totalTopics = topicsCol.groups.reduce((n, g) => n + topicCards(g.items).reduce((k, c) => k + c.topics.length, 0), 0);
+  const tabs = topicsCol.groups.map((g, i) => {
+    const cards = topicCards(g.items);
+    const count = cards.reduce((k, c) => k + c.topics.length, 0);
+    const vocab = vocabCol.groups[i];
+    return {
+      label: `${icon(ICONS[i] || 'sparkle', 'icon icon--sm')}<span>${esc(g.label)}</span><span class="tabs__count">${count}</span>`,
+      html: `
+      <div class="bprog">
+        <div class="bprog__topics">
+          <p class="bprog__k">${esc(topicsCol.title)} <span>${count} ${plural(count, 'тема', 'теми', 'тем')} у ${cards.length} ${cards.length === 1 ? 'блоці' : 'блоках'}</span></p>
+          <ul class="bprog__cards">
+            ${cards.map((c, k) => `
+            <li class="bprog__card">
+              <span class="bprog__num" aria-hidden="true">${String(k + 1).padStart(2, '0')}</span>
+              <h3 class="bprog__name">${esc(c.name)}</h3>
+              <ul class="bprog__chips" lang="en" aria-label="Теми блоку «${esc(c.name)}»">${c.topics.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+            </li>`).join('')}
+          </ul>
+        </div>
+        ${vocab ? `
+        <aside class="bprog__vocab" aria-label="${esc(vocabCol.title)}: ${esc(vocab.label)}">
+          <p class="bprog__k bprog__k--light">${esc(vocabCol.title)} <span>${esc(vocab.label.toLowerCase())}</span></p>
+          <ul class="bprog__list">${vocab.items.map((t) => `<li><span class="bprog__tick">${icon('check', 'icon icon--xs')}</span><span>${esc(t)}</span></li>`).join('')}</ul>
+          ${cta('Спробувати на демо-уроці', { title: 'Запис на демо-урок', source: `${source}-${i}`, note: `Програма Boost your Speaking · ${g.label}`, cls: 'btn--accent btn--block' })}
+        </aside>` : ''}
+      </div>`,
+    };
+  });
+  return `
+<section class="section bprog-sec" aria-labelledby="${id}">
+  <div class="container">
+    <div class="section-head section-head--split">
+      <h2 class="h2" id="${id}">${title}</h2>
+      <div class="bprog__stats" aria-label="Коротко про програму">
+        <p><strong>${totalTopics}</strong><span>${plural(totalTopics, 'тема', 'теми', 'тем')} для розмови</span></p>
+        <p><strong>${totalBlocks}</strong><span>${plural(totalBlocks, 'тематичний блок', 'тематичні блоки', 'тематичних блоків')}</span></p>
+      </div>
+    </div>
+    ${tabsUi(tabs, { name: 'prog', labelledby: id, cls: 'tabs--program' })}
+  </div>
+</section>`;
+}
