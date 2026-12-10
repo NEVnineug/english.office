@@ -1,6 +1,7 @@
 // Каркас сторінок: шапка, підвал, форми, модалка, hero внутрішніх сторінок
 import { sprite, icon } from './icons.mjs';
-import { SITE, STATS, CLIENTS, NAV, FOOTER } from './content.mjs';
+import { SITE, STATS, CLIENTS, NAV, FOOTER, FOOTER_GOALS } from './content.mjs';
+import { GOAL_GROUPS } from './goals.mjs';
 import { esc, img, cta, socialLinks } from './lib.mjs';
 
 export const BUILD = Date.now().toString(36);
@@ -66,13 +67,19 @@ export function footer() {
       <div class="site-footer__grid">
         <div class="site-footer__brand">
           <a href="index.html" class="brand" aria-label="English Office — на головну"><img src="assets/img/logo-english-office.png" alt="English Office" width="104" height="41" loading="lazy"></a>
-          <p class="site-footer__title">Контакти</p>
-          <ul class="contact-list">
-            <li><a href="mailto:${SITE.email}">${icon('mail', 'icon icon--sm')}${SITE.email}</a></li>
-            <li><a href="${SITE.phoneHref}">${icon('phone', 'icon icon--sm')}${SITE.phone}</a></li>
-            ${SITE.social.telegram ? `<li><a href="${esc(SITE.social.telegram)}" target="_blank" rel="noopener">${icon('telegram', 'icon icon--sm')}Telegram</a></li>` : ''}
-          </ul>
-          <img class="site-footer__cambridge" src="assets/img/cambridge-english.png" alt="Cambridge English Exam Preparation Centre" width="190" height="34" loading="lazy">
+          <div class="site-footer__contacts">
+            <p class="site-footer__title">Контакти</p>
+            <ul class="contact-list">
+              <li><a href="${SITE.phoneHref}">${icon('phone', 'icon icon--sm')}<span><small>Україна</small>${SITE.phone}</span></a></li>
+              <li><a href="${SITE.phonePlHref}">${icon('phone', 'icon icon--sm')}<span><small>Польща</small>${SITE.phonePl}</span></a></li>
+              <li><a href="mailto:${SITE.email}">${icon('mail', 'icon icon--sm')}${SITE.email}</a></li>
+              ${SITE.social.telegram ? `<li><a href="${esc(SITE.social.telegram)}" target="_blank" rel="noopener">${icon('telegram', 'icon icon--sm')}Telegram</a></li>` : ''}
+            </ul>
+          </div>
+          <div class="site-footer__meta">
+            <p class="site-footer__hours">${icon('clock', 'icon icon--sm')}${esc(SITE.hours)}</p>
+            <img class="site-footer__cambridge" src="assets/img/cambridge-english.png" alt="Cambridge English Exam Preparation Centre" width="190" height="34" loading="lazy">
+          </div>
         </div>
         ${FOOTER.map((col) => `
         <nav class="site-footer__col" aria-label="${esc(col.title)}">
@@ -80,6 +87,16 @@ export function footer() {
           <ul>${col.links.map(([href, label]) => `<li><a href="${href}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${label}</a></li>`).join('')}</ul>
         </nav>`).join('')}
       </div>
+      <nav class="site-footer__goals" aria-label="Напрями навчання">
+        ${FOOTER_GOALS.map(([key, title]) => {
+          const g = GOAL_GROUPS[key];
+          return `
+        <div class="site-footer__goal">
+          <p class="site-footer__title"><a href="${g.parent}">${title}</a></p>
+          <ul>${g.items.map((i) => `<li><a href="${i.slug}.html">${esc(i.label)}</a></li>`).join('')}</ul>
+        </div>`;
+        }).join('')}
+      </nav>
       <div class="site-footer__bottom">
         <div class="payments" aria-label="Приймаємо до оплати">
           <img src="assets/img/visa.png" alt="Visa" width="52" height="17" loading="lazy">
@@ -288,14 +305,3 @@ export const pageHero = ({ crumb, eyebrow, title, lead, primary = 'Замови�
   </section>
   ${clientsMarquee()}
 </div>`;
-
-export const related = (current) => {
-  const all = [...NAV.corporate.slice(0, 1), ...NAV.corporate.slice(3), ...NAV.main].filter((l) => l.href !== current);
-  return `
-<section class="section section--tight" aria-labelledby="rel-title">
-  <div class="container">
-    <h2 class="h3" id="rel-title">Інші напрями English Office</h2>
-    <ul class="related">${all.map((l) => `<li><a class="related__link" href="${l.href}"><span>${l.label}</span>${icon('arrow-up-right', 'icon icon--sm')}</a></li>`).join('')}</ul>
-  </div>
-</section>`;
-};

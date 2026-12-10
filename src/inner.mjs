@@ -2,7 +2,7 @@
 import { icon } from './icons.mjs';
 import { SITE, NAV } from './content.mjs';
 import { esc, img, cta, clean, stripTags, socialLinks } from './lib.mjs';
-import { clientsMarquee, leadSection, layout, related } from './layout.mjs';
+import { clientsMarquee, leadSection, layout } from './layout.mjs';
 import {
   loadPage, findBlock, TEACHERS, TEACHER_ADV, rich, nextId,
   priceMatrix, minPrice, groupsSection, groupPrice, whyBand, goalsSection, featureTabs, stepsSection, checksSection, featuresSection,
@@ -265,8 +265,7 @@ function composePage(name, cfg) {
   const html = `
 ${rendered.join('\n')}
 ${leadSection({ title: cfg.leadTitle || (isB2B ? 'Замовити демо-урок для команди' : 'Запис на безкоштовний демо-урок'), sub: leadSub, source: `${cfg.source}-lead`, id: 'lead' })}
-${longText(texts, { title: esc(clean(cfg.seoTitle || `Докладно: ${h1.text}`)) })}
-${related(cfg.path)}`;
+${longText(texts, { title: esc(clean(cfg.seoTitle || `Докладно: ${h1.text}`)) })}`;
 
   const jsonld = [crumbsLd(cfg.path, cfg.crumb, cfg.parent)];
   if (faqItems) jsonld.push(faqLd(faqItems));
@@ -390,8 +389,7 @@ ${cfg.switcher || ''}
 ${packagesSection(rows, { id: `${pkId}-title`, title: cfg.packagesTitle, sub: cfg.packagesSub, source: `${cfg.source}-package`, request: cfg.request }).replace('<section class="section packages"', `<section class="section packages" id="${pkId}"`)}
 ${parts.join('\n')}
 ${leadSection({ title: cfg.leadTitle, sub: cfg.leadSub, source: `${cfg.source}-lead`, id: 'lead' })}
-${longText(texts, { title: esc(clean(`Докладно: ${h1.text}`)) })}
-${related(cfg.path)}`;
+${longText(texts, { title: esc(clean(`Докладно: ${h1.text}`)) })}`;
   const jsonld = [crumbsLd(cfg.path, cfg.crumb, cfg.parent)];
   if (faqItems) jsonld.push(faqLd(faqItems));
   return layout({ path: cfg.path, title: seoTitle(page.title), description: seoDescription(page.description), body: html, jsonld, audience: 'b2b' });
@@ -421,8 +419,7 @@ ${whyBand(benefits, { title: 'Що входить у навчання' })}
   </div>
 </section>
 ${faqSection(loadPage('payment').blocks.find((b) => b.type === 'faq').items, { title: 'Питання про оплату' })}
-${leadSection({ title: 'Розрахувати вартість під ваші цілі', sub: 'Пройдіть безкоштовне демо-заняття, метою якого є визначення рівня ваших знань та відповідної програми.', source: 'pricing-lead', id: 'lead' })}
-${related('pricing.html')}`;
+${leadSection({ title: 'Розрахувати вартість під ваші цілі', sub: 'Пройдіть безкоштовне демо-заняття, метою якого є визначення рівня ваших знань та відповідної програми.', source: 'pricing-lead', id: 'lead' })}`;
   return layout({ path: 'pricing.html', title: seoTitle(page.title), description: seoDescription(page.description), body: html, jsonld: [crumbsLd('pricing.html', 'Вартість')], audience: 'b2c' });
 }
 
@@ -447,8 +444,7 @@ function paymentPage() {
   </div>`;
   const html = `
 ${heroInner({ crumb: 'Оплатити online', eyebrow: 'Студентам', title: 'Оплатити online', lead: 'Оплата навчання карткою онлайн. Якщо маєте питання щодо суми чи способу оплати — зв’яжіться з менеджером.', aside, source: 'payment', primary: 'Уточнити суму', primaryTitle: 'Уточнити суму до сплати' })}
-${faqSection(faq.items, { title: 'Актуальні питання' })}
-${related('payment.html')}`;
+${faqSection(faq.items, { title: 'Актуальні питання' })}`;
   return layout({ path: 'payment.html', title: seoTitle(page.title), description: seoDescription(page.description), body: html, jsonld: [crumbsLd('payment.html', 'Оплатити online'), faqLd(faq.items)], audience: 'b2c' });
 }
 
@@ -515,8 +511,7 @@ ${heroInner({ crumb: 'Умови надання послуг', eyebrow: 'Сту�
     ${tabsUi(tabs, { name: 'terms', labelledby: 'terms-title', cls: 'tabs--card' })}
   </div>
 </section>
-${whyBand(why.items, { title: 'EnglishOffice — це:' })}
-${related('terms.html')}`;
+${whyBand(why.items, { title: 'EnglishOffice — це:' })}`;
   return layout({ path: 'terms.html', title: seoTitle(page.title), description: seoDescription(page.description), body: html, jsonld: [crumbsLd('terms.html', 'Умови надання послуг')], audience: 'b2c' });
 }
 
@@ -555,8 +550,7 @@ ${heroInner({ crumb: 'Контакти', eyebrow: 'English Office', title: 'На
     ${directionsGrid()}
   </div>
 </section>
-${leadSection({ title: 'Залишити заявку', sub: 'Залиште контакти — менеджер зв’яжеться з вами, відповість на питання та підбере формат навчання.', source: 'contacts-lead', id: 'lead' })}
-${related('contacts.html')}`;
+${leadSection({ title: 'Залишити заявку', sub: 'Залиште контакти — менеджер зв’яжеться з вами, відповість на питання та підбере формат навчання.', source: 'contacts-lead', id: 'lead' })}`;
   return layout({ path: 'contacts.html', title: 'Контакти — English Office', description: `Контакти English Office: ${SITE.phone}, ${SITE.phonePl} (Польща), ${SITE.email}. ${SITE.hours}.`, body: html, jsonld: [crumbsLd('contacts.html', 'Контакти')], audience: 'b2c' });
 }
 
@@ -630,8 +624,7 @@ ${heroInner({ crumb: 'Наші викладачі', eyebrow: 'English Office', t
     ${teacherDialog()}
   </div>
 </section>
-${leadSection({ title: 'Запис на безкоштовний демо-урок', sub: 'Пройдіть безкоштовне демо-заняття, метою якого є визначення рівня ваших знань та відповідної програми.', source: 'teachers-lead', id: 'lead' })}
-${related('teachers.html')}`;
+${leadSection({ title: 'Запис на безкоштовний демо-урок', sub: 'Пройдіть безкоштовне демо-заняття, метою якого є визначення рівня ваших знань та відповідної програми.', source: 'teachers-lead', id: 'lead' })}`;
   return layout({ path: 'teachers.html', title: 'Викладачі англійської — English Office', description: `${TEACHERS.length} викладачів English Office: освіта, досвід, сертифікати IELTS, FCE, CAE та курси, які вони ведуть. Оберіть викладача й запишіться на демо-урок.`, body: html, jsonld: [crumbsLd('teachers.html', 'Наші викладачі')], audience: 'b2c' });
 }
 
@@ -689,8 +682,7 @@ ${heroInner({ crumb: 'Тест з англійської', eyebrow: 'Безко�
     </div>
   </div>
 </section>
-${leadSection({ title: 'Визначити рівень з методистом', sub: 'Пройдіть безкоштовне демо-заняття, метою якого є визначення рівня ваших знань та відповідної програми.', source: 'english-test-lead', id: 'lead' })}
-${related('english-test.html')}`;
+${leadSection({ title: 'Визначити рівень з методистом', sub: 'Пройдіть безкоштовне демо-заняття, метою якого є визначення рівня ваших знань та відповідної програми.', source: 'english-test-lead', id: 'lead' })}`;
   return layout({ path: 'english-test.html', title: 'Тест на рівень англійської онлайн — English Office', description: 'Безкоштовний тест на рівень англійської: 25 питань, рекомендований час 20 хвилин, миттєвий результат. Рівень Speaking визначимо на демо-уроці.', body: html, jsonld: [crumbsLd('english-test.html', 'Тест з англійської')], audience: 'b2c' });
 }
 

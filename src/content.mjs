@@ -176,30 +176,39 @@ export const NAV = {
   ],
 };
 
-// Підвал — за структурою чинного сайту. Зовнішні посилання позначено повним URL.
+// Підвал — повна карта сайту, однакова на всіх сторінках. Зовнішні посилання позначено повним URL.
 export const FOOTER = [
   {
-    title: 'Курси англійської мови',
+    title: 'Корпоративним клієнтам',
     links: [
-      ['index.html', 'Корпоративна англійська'],
+      ['index.html', 'Англійська для компаній online'],
+      ['poland.html', 'Компаніям у Польщі'],
+      ['europe.html', 'Компаніям в Європі'],
       ['testing.html', 'Тестування співробітників'],
       ['trainings.html', 'Корпоративні тренінги'],
       ['speaking.html', 'Інтенсивний speaking-курс'],
+    ],
+  },
+  {
+    title: 'Курси',
+    links: [
+      ['general.html', 'Загальний курс'],
       ['business.html', 'Бізнес курс'],
       ['exams.html', 'Іспити'],
-      ['general.html', 'Загальний курс'],
       ['kids.html', 'Для школярів'],
+      ['study-poland.html', 'Навчання у Польщі'],
+      ['study-europe.html', 'Навчання у Європі'],
+      ['gift.html', 'Подаруй англійську'],
     ],
   },
   {
     title: 'Студентам',
     links: [
-      ['study-poland.html', 'Навчання у Польщі'],
-      ['study-europe.html', 'Навчання у Європі'],
       ['pricing.html', 'Вартість'],
       ['payment.html', 'Оплатити online'],
-      ['https://online.englishoffice.com.ua/', 'Online платформа'],
+      ['terms.html', 'Умови навчання'],
       ['english-test.html', 'Тест з англійської'],
+      [SITE.platform, 'Online платформа'],
     ],
   },
   {
@@ -207,12 +216,21 @@ export const FOOTER = [
     links: [
       ['about.html', 'Про школу'],
       ['teachers.html', 'Наші викладачі'],
-      ['terms.html', 'Умови навчання'],
       ['blog.html', 'Блог'],
-      ['gift.html', 'Подаруй англійську'],
-      ['contacts.html', 'Наші контакти'],
+      ['contacts.html', 'Контакти'],
+      [SITE.vacancies, 'Вакансії'],
     ],
   },
+];
+
+// Нижній ряд підвалу: усі сторінки «мети навчання» (ключ — група з src/goals.mjs).
+export const FOOTER_GOALS = [
+  ['business', 'Англійська для професій'],
+  ['exams', 'Підготовка до іспитів'],
+  ['general', 'Англійська за рівнем'],
+  ['kids', 'Школярам'],
+  ['study-poland', 'Навчання у Польщі'],
+  ['study-europe', 'Навчання у Європі'],
 ];
 
 export const SEO_TEXT = `
