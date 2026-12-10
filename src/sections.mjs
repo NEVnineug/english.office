@@ -501,6 +501,57 @@ export function examTypesSection(block, { id = nextId('exams'), source = 'exams-
 </section>`;
 }
 
+/* ------------------------------------------------------------------ розклад груп (Польща / Європа) */
+const GROUP_PRICE_RE = /Вартість заняття:\s*([\d.,]+)\s*(zł|€|грн)\s*(\([^)]*\))?/i;
+export function groupPrice(html) {
+  const m = stripTags(html).replace(/\s+/g, ' ').match(GROUP_PRICE_RE);
+  return m ? { v: m[1], n: Number(m[1].replace(',', '.')), cur: m[2], note: (m[3] || '').replace(/[()]/g, '').trim() } : null;
+}
+
+function parseGroupRow(row) {
+  const items = [...String(row.html).matchAll(/<li>([\s\S]*?)<\/li>/gi)].map((m) => stripTags(m[1]).replace(/\s+/g, ' ').trim());
+  const facts = [];
+  const extras = [];
+  for (const it of items) {
+    if (/^Вартість/i.test(it)) continue;
+    let m;
+    if ((m = it.match(/^Тривалість курсу\s*(.+)$/i))) facts.push(['calendar', 'Тривалість', m[1]]);
+    else if (/на тиждень/i.test(it)) facts.push(['clock', 'Частота', it]);
+    else if ((m = it.match(/^Графік занять:\s*(.+)$/i))) facts.push(['calendar', 'Дні', m[1]]);
+    else if ((m = it.match(/^Час:\s*(.+)$/i))) facts.push(['clock', 'Час', m[1]]);
+    else if (/у групі/i.test(it)) facts.push(['users', 'Група', it.replace(/^Від/, 'від')]);
+    else extras.push(it);
+  }
+  const t = clean(row.title || '');
+  const lm = t.match(/^(.*?)\s+для\s+([A-Za-z-]+)\s*$/);
+  return { name: lm ? lm[1] : t, level: lm ? lm[2] : '', facts, extras, price: groupPrice(row.html), open: /вільних місць/i.test(stripTags(row.html)) };
+}
+
+export function groupsSection(rows, { id = nextId('groups'), anchor = '', source = 'groups', title = 'Розклад груп' } = {}) {
+  const cards = rows.map(parseGroupRow);
+  return `
+<section class="section groups"${anchor ? ` id="${anchor}"` : ''} aria-labelledby="${id}">
+  <div class="container">
+    ${headBlock(title, id, { aside: 'Час занять — за Києвом. Рівень визначимо на безкоштовному демо-уроці й підберемо групу.' })}
+    <ul class="groups__grid">${cards.map((c, i) => `
+      <li class="gcard reveal${i === cards.length - 1 && cards.length % 2 ? ' gcard--wide' : ''}" style="--d:${i * 70}ms">
+        <div class="gcard__top">
+          ${c.level ? `<span class="gcard__lvl">${esc(c.level)}</span>` : ''}
+          ${c.open ? `<span class="gcard__open">Є вільні місця</span>` : ''}
+        </div>
+        <h3 class="gcard__title">${esc(c.name.replace(/"([^"]+)"/g, '«$1»'))}</h3>
+        <dl class="gcard__facts">${c.facts.map(([ic, k, v]) => `<div><dt>${icon(ic, 'icon icon--sm')}${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+        ${c.extras.length ? `<ul class="gcard__extras">${c.extras.map((x) => `<li>${icon('check', 'icon icon--sm')}${esc(x)}</li>`).join('')}</ul>` : ''}
+        <div class="gcard__foot">
+          ${c.price ? `<p class="gcard__price"><strong>${esc(c.price.v)} ${esc(c.price.cur)}</strong><span>за заняття${c.price.note ? ` · ${esc(c.price.note)}` : ''}</span></p>` : ''}
+          ${cta('Записатися в групу', { title: 'Запис у групу', source, note: `Група: ${c.name} (${c.level})`, cls: 'btn--primary' })}
+        </div>
+      </li>`).join('')}
+    </ul>
+  </div>
+</section>`;
+}
+
 /* ------------------------------------------------------------------ faq */
 export function faqSection(items, { title = 'Актуальні питання', id = nextId('faq') } = {}) {
   return `

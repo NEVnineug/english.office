@@ -5,7 +5,7 @@ import { esc, img, cta, clean, stripTags, socialLinks } from './lib.mjs';
 import { clientsMarquee, leadSection, layout, related } from './layout.mjs';
 import {
   loadPage, findBlock, TEACHERS, TEACHER_ADV, rich, nextId,
-  priceMatrix, minPrice, whyBand, goalsSection, featureTabs, stepsSection, checksSection, featuresSection,
+  priceMatrix, minPrice, groupsSection, groupPrice, whyBand, goalsSection, featureTabs, stepsSection, checksSection, featuresSection,
   numbersSection, teachersSection, teacherProfile, casesSection, videosSection, examTypesSection,
   faqSection, faqLd, longText, tabsUi, programSection, teacherFilters, teacherEmpty, teacherCard, teacherDialog,
 } from './sections.mjs';
@@ -132,12 +132,16 @@ function composePage(name, cfg) {
   const priceId = `${cfg.source}-pricing`;
   const lead = cfg.lead || (cfg.leadFrom === 'intro' && firstText ? esc(firstSentence(firstText.html)) : esc(clean(ads?.title || '')));
   const isB2B = cfg.audience === 'b2b';
+  const groupRows = cfg.rows === 'groups' ? all.filter((s) => s.type === 'row' && groupPrice(s.html)) : [];
+  const gMin = groupRows.map((r) => groupPrice(r.html)).sort((a, b) => a.n - b.n)[0];
+  const heroPrice = priceB ? minPrice(priceB.data) : gMin ? { v: gMin.v, cur: gMin.cur } : null;
+  const heroPriceHref = priceB ? `#${priceId}` : `#${cfg.source}-groups`;
 
   const body = [];
   body.push(heroInner({
     crumb: cfg.crumb, eyebrow, title: h1.text, lead,
     chips: linkTabs && !cfg.noChips ? linkTabs.links : [], chipsLabel: cfg.chipsLabel || '', parent: cfg.parent || null,
-    promo: ads, price: priceB ? minPrice(priceB.data) : null, priceHref: `#${priceId}`, art: cfg.art,
+    promo: ads, price: heroPrice, priceHref: heroPriceHref, art: cfg.art,
     primary: cfg.primary || 'Запис на демо-урок', primaryTitle: cfg.primaryTitle || 'Запис на демо-урок', source: cfg.source,
   }));
   if (cfg.switcher) body.push(cfg.switcher);
@@ -152,6 +156,7 @@ function composePage(name, cfg) {
         break;
       case 'row':
         if (cfg.rows === 'program') body.push({ program: s });
+        else if (cfg.rows === 'groups' && groupPrice(s.html)) body.push({ grp: s });
         else texts.push({ title: s.title, html: s.html });
         break;
       case 'why':
@@ -211,8 +216,14 @@ function composePage(name, cfg) {
     rendered.push(programSection(programRows, { title: t.replace(/\s+включає$/, ''), source: `${cfg.source}-program` }));
     programRows = [];
   };
+  let grpDone = false;
   for (const part of body) {
     if (part && part.program) { programRows.push(part.program); continue; }
+    if (part && part.grp) {
+      if (!grpDone) rendered.push(groupsSection(groupRows, { anchor: `${cfg.source}-groups`, source: `${cfg.source}-groups` }));
+      grpDone = true;
+      continue;
+    }
     flushProgram();
     rendered.push(part);
   }
@@ -316,7 +327,7 @@ function packagesPage(name, cfg) {
   let faqItems = null;
   for (const s of rest) {
     const title = s.title ? esc(clean(s.title)) : '';
-    if (s.type === 'tabs' && s.links.length) parts.push(linksSection(s, 'Інші країни'));
+    if (s.type === 'tabs' && s.links.length) { if (!cfg.switcher) parts.push(linksSection(s, 'Інші країни')); }
     else if (s.type === 'list') {
       if (!s.items.some((i) => i.title)) parts.push(stepsSection(s.items, { title, source: `${cfg.source}-steps` }));
       else parts.push(featuresSection(s.items, { title }));
@@ -326,14 +337,16 @@ function packagesPage(name, cfg) {
     else if (s.type === 'teachers') parts.push(teachersSection(s.slugs, { source: `${cfg.source}-teachers` }));
     else if (s.type === 'faq') { faqItems = s.items; parts.push(faqSection(s.items, { title: title || 'Актуальні питання' })); }
   }
-  const priceVals = rows.map((r) => Number((stripTags(r.html).match(/(\d[\d\s]*)\s*грн/) || [])[1]?.replace(/\s/g, ''))).filter(Boolean);
+  const priceM = rows.map((r) => stripTags(r.html).match(/(\d[\d\s]*)\s*(грн|zł|€)/)).filter(Boolean);
+  const priceVals = priceM.map((m) => Number(m[1].replace(/\s/g, ''))).filter(Boolean);
+  const priceCur = priceM[0] ? priceM[0][2] : 'грн';
   const pkId = `${cfg.source}-packages`;
   const aside = `
   <div class="hero-stack">
     <a class="hero-price" href="#${pkId}">
       ${cfg.art ? doodle(cfg.art, { cls: 'hero-price__art', delay: 350 }) : ''}
       <span class="hero-price__k">${cfg.priceK}</span>
-      <span class="hero-price__v">${cfg.priceV(priceVals)}</span>
+      <span class="hero-price__v">${cfg.priceV(priceVals, priceCur)}</span>
       <span class="hero-price__link">Порівняти формати ${icon('arrow-right', 'icon icon--sm')}</span>
     </a>
     <div class="hero-badge">
@@ -342,7 +355,8 @@ function packagesPage(name, cfg) {
     </div>
   </div>`;
   const html = `
-${heroInner({ crumb: cfg.crumb, eyebrow: 'Для компаній', title: h1.text, lead: esc(clean(sub)), primary: 'Залишити заявку', primaryTitle: cfg.request, source: cfg.source, aside })}
+${heroInner({ crumb: cfg.crumb, eyebrow: 'Для компаній', title: h1.text, lead: esc(clean(sub)), primary: 'Залишити заявку', primaryTitle: cfg.request, source: cfg.source, aside, parent: cfg.parent || null })}
+${cfg.switcher || ''}
 ${packagesSection(rows, { id: `${pkId}-title`, title: cfg.packagesTitle, sub: cfg.packagesSub, source: `${cfg.source}-package`, request: cfg.request }).replace('<section class="section packages"', `<section class="section packages" id="${pkId}"`)}
 ${parts.join('\n')}
 ${leadSection({ title: cfg.leadTitle, sub: cfg.leadSub, source: `${cfg.source}-lead`, id: 'lead' })}
@@ -604,6 +618,13 @@ ${related('english-test.html')}`;
 }
 
 /* ------------------------------------------------------------------ напрями («мета навчання») */
+const TESTING_CFG = {
+  request: 'Тестування співробітників',
+  packagesTitle: 'Формати тестування', packagesSub: 'Від безкоштовного зрізу граматики до повної оцінки всіх навичок зі Speaking.',
+  priceK: 'Тестування Basic', priceV: () => '<strong class="is-word">Безкоштовно</strong>',
+  leadTitle: 'Записати команду на тестування', leadSub: 'Залиште заявку і ми підберемо оптимальний формат тестування саме для вас!',
+};
+
 function goalSwitch(group, currentSlug) {
   const g = GOAL_GROUPS[group];
   return `
@@ -612,7 +633,7 @@ function goalSwitch(group, currentSlug) {
     <div class="gsw__bar">
       <div class="gsw__head">
         <p class="gsw__k">${esc(g.title)}</p>
-        <a class="gsw__all" href="${g.parent}">${icon('arrow-left', 'icon icon--sm')}<span>${esc(g.parentLabel)}: усі програми</span></a>
+        ${`${currentSlug}.html` === g.parent ? '' : `<a class="gsw__all" href="${g.parent}">${icon('arrow-left', 'icon icon--sm')}<span>${esc(g.parentLabel)}: усі програми</span></a>`}
       </div>
       <nav class="gsw__nav" aria-label="${esc(g.title)}">
         <ul class="gsw__list">${g.items.map((i) => `<li><a class="gsw__link" href="${i.slug}.html"${i.slug === currentSlug ? ' aria-current="page"' : ''}>${esc(i.label)}</a></li>`).join('')}</ul>
@@ -627,10 +648,10 @@ function goalPages() {
   for (const [slug, { group, item }] of Object.entries(GOAL_PAGES)) {
     const g = GOAL_GROUPS[group];
     const path = `${slug}.html`;
-    out[path] = composePage(slug, {
-      name: slug, path, art: g.art, crumb: item.crumb, source: slug, noChips: true,
-      parent: { href: g.parent, label: g.parentLabel }, switcher: goalSwitch(group, slug),
-    });
+    const common = { path, art: g.art, crumb: item.crumb, source: slug, parent: { href: g.parent, label: g.parentLabel }, switcher: goalSwitch(group, slug) };
+    out[path] = item.kind === 'packages'
+      ? packagesPage(slug, { ...common, ...TESTING_CFG })
+      : composePage(slug, { ...common, name: slug, noChips: true, rows: item.rows, audience: item.audience });
   }
   return out;
 }
@@ -640,10 +661,9 @@ export function innerPages() {
   const pages = {};
   for (const [path, cfg] of Object.entries(COURSES)) pages[path] = composePage(cfg.name, { ...cfg, path });
   pages['testing.html'] = packagesPage('testing', {
-    path: 'testing.html', art: 'checklist', crumb: 'Тестування співробітників', source: 'testing', request: 'Тестування співробітників',
+    ...TESTING_CFG,
+    path: 'testing.html', art: 'checklist', crumb: 'Тестування співробітників', source: 'testing', request: 'Тестування співробітників', switcher: goalSwitch('testing', 'testing'),
     packagesTitle: 'Формати тестування', packagesSub: 'Від безкоштовного зрізу граматики до повної оцінки всіх навичок зі Speaking.',
-    priceK: 'Тестування Basic', priceV: () => '<strong class="is-word">Безкоштовно</strong>',
-    leadTitle: 'Записати команду на тестування', leadSub: 'Залиште заявку і ми підберемо оптимальний формат тестування саме для вас!',
   });
   pages['trainings.html'] = packagesPage('trainings', {
     path: 'trainings.html', art: 'board', crumb: 'Корпоративні тренінги', source: 'trainings', request: 'Корпоративний тренінг',

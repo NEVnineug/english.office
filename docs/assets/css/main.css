@@ -1565,3 +1565,28 @@ html:not(.js) .tabs--vertical { display: block; }
 .gsw__all .icon { color: var(--red-strong); transition: transform .25s var(--ease-out); }
 .gsw__all:hover .icon { transform: translateX(-3px); }
 .gsw__all:hover span { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- розклад груп (Польща / Європа) ---------- */
+.groups__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.gcard { display: flex; flex-direction: column; gap: 16px; padding: clamp(20px, 2.4vw, 30px); border-radius: var(--r-lg); background: var(--surface); }
+.gcard--wide { grid-column: 1 / -1; }
+.gcard__top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.gcard__lvl { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: var(--r-pill); background: var(--ink); color: #fff; font-size: .8rem; font-weight: 700; letter-spacing: .02em; }
+.gcard__open { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: var(--r-pill); background: #fff; font-size: .8rem; font-weight: 600; color: var(--ink); }
+.gcard__open::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #1fb35b; box-shadow: 0 0 0 3px rgb(31 179 91 / .18); }
+.gcard__title { font-size: clamp(1.3rem, 1.1rem + .6vw, 1.6rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+.gcard__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gcard--wide .gcard__facts { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.gcard__facts > div { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--r-md); background: #fff; }
+.gcard__facts dt { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.gcard__facts dt .icon { color: var(--red-strong); }
+.gcard__facts dd { font-size: .95rem; font-weight: 600; line-height: 1.3; }
+.gcard__extras { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .9rem; color: var(--muted); }
+.gcard__extras li { display: inline-flex; align-items: center; gap: 6px; }
+.gcard__extras .icon { color: var(--red-strong); }
+.gcard__foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); }
+.gcard__price { display: grid; gap: 2px; }
+.gcard__price strong { font-size: 1.7rem; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+.gcard__price span { font-size: .84rem; color: var(--muted); }
+@media (max-width: 860px) { .groups__grid { grid-template-columns: minmax(0, 1fr); } .gcard--wide { grid-column: auto; } }
+@media (max-width: 480px) { .gcard__facts { grid-template-columns: minmax(0, 1fr); } .gcard__foot .btn { width: 100%; } }
