@@ -10,6 +10,7 @@ import {
   faqSection, faqLd, longText, tabsUi, programSection, teacherFilters, teacherEmpty, teacherCard, teacherDialog,
 } from './sections.mjs';
 import { doodle } from './doodles.mjs';
+import { GOAL_GROUPS, GOAL_PAGES } from './goals.mjs';
 
 /* ------------------------------------------------------------------ helpers */
 const firstSentence = (html) => {
@@ -49,17 +50,18 @@ function sectionsOf(page) {
   return out;
 }
 
-const crumbsLd = (path, name) => ({
+const crumbsLd = (path, name, parent = null) => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'English Office', item: `${SITE.url}/` },
-    { '@type': 'ListItem', position: 2, name, item: `${SITE.url}/${path}` },
+    ...(parent ? [{ '@type': 'ListItem', position: 2, name: parent.label, item: `${SITE.url}/${parent.href}` }] : []),
+    { '@type': 'ListItem', position: parent ? 3 : 2, name, item: `${SITE.url}/${path}` },
   ],
 });
 
 /* ------------------------------------------------------------------ hero */
-function heroInner({ crumb, eyebrow = '', title, lead = '', chips = [], chipsLabel = '', promo = null, price = null, priceHref = '', primary = 'Запис на демо-урок', primaryTitle = 'Запис на демо-урок', source, aside = '', secondary = 'phone', art = '' }) {
+function heroInner({ crumb, eyebrow = '', title, lead = '', chips = [], chipsLabel = '', promo = null, price = null, priceHref = '', primary = 'Запис на демо-урок', primaryTitle = 'Запис на демо-урок', source, aside = '', secondary = 'phone', art = '', parent = null }) {
   const long = stripTags(title).length > 46;
   const promoBtn = promo && promo.desc ? `
       <button type="button" class="promo" data-lead="${esc(primaryTitle)}" data-source="${esc(source)}-promo" data-note="Акція: ${esc(clean(promo.title))} — ${esc(clean(promo.desc))}">
@@ -82,7 +84,7 @@ function heroInner({ crumb, eyebrow = '', title, lead = '', chips = [], chipsLab
   <section class="sheet sheet--light page-hero" aria-labelledby="page-title">
     <div class="container page-hero__grid">
       <div class="page-hero__main">
-        <nav class="crumbs" aria-label="Хлібні крихти"><a href="index.html">English Office</a><span aria-hidden="true">/</span><span aria-current="page">${esc(crumb)}</span></nav>
+        <nav class="crumbs" aria-label="Хлібні крихти"><a href="index.html">English Office</a><span aria-hidden="true">/</span>${parent ? `<a href="${esc(parent.href)}">${esc(parent.label)}</a><span aria-hidden="true">/</span>` : ''}<span aria-current="page">${esc(crumb)}</span></nav>
         ${eyebrow ? `<p class="eyebrow">${esc(clean(eyebrow))}</p>` : ''}
         <h1 class="h1${long ? ' h1--long' : ''}" id="page-title">${esc(clean(title))}</h1>
         ${lead ? `<p class="lead-text">${lead}</p>` : ''}
@@ -134,10 +136,11 @@ function composePage(name, cfg) {
   const body = [];
   body.push(heroInner({
     crumb: cfg.crumb, eyebrow, title: h1.text, lead,
-    chips: linkTabs ? linkTabs.links : [], chipsLabel: cfg.chipsLabel || '',
+    chips: linkTabs && !cfg.noChips ? linkTabs.links : [], chipsLabel: cfg.chipsLabel || '', parent: cfg.parent || null,
     promo: ads, price: priceB ? minPrice(priceB.data) : null, priceHref: `#${priceId}`, art: cfg.art,
     primary: cfg.primary || 'Запис на демо-урок', primaryTitle: cfg.primaryTitle || 'Запис на демо-урок', source: cfg.source,
   }));
+  if (cfg.switcher) body.push(cfg.switcher);
 
   let faqItems = null;
   for (const s of all) {
@@ -224,7 +227,7 @@ ${leadSection({ title: cfg.leadTitle || (isB2B ? 'Замовити демо-ур
 ${longText(texts, { title: esc(clean(cfg.seoTitle || `Докладно: ${h1.text}`)) })}
 ${related(cfg.path)}`;
 
-  const jsonld = [crumbsLd(cfg.path, cfg.crumb)];
+  const jsonld = [crumbsLd(cfg.path, cfg.crumb, cfg.parent)];
   if (faqItems) jsonld.push(faqLd(faqItems));
   if (priceB) {
     const mp = minPrice(priceB.data);
@@ -345,7 +348,7 @@ ${parts.join('\n')}
 ${leadSection({ title: cfg.leadTitle, sub: cfg.leadSub, source: `${cfg.source}-lead`, id: 'lead' })}
 ${longText(texts, { title: esc(clean(`Докладно: ${h1.text}`)) })}
 ${related(cfg.path)}`;
-  const jsonld = [crumbsLd(cfg.path, cfg.crumb)];
+  const jsonld = [crumbsLd(cfg.path, cfg.crumb, cfg.parent)];
   if (faqItems) jsonld.push(faqLd(faqItems));
   return layout({ path: cfg.path, title: seoTitle(page.title), description: seoDescription(page.description), body: html, jsonld, audience: 'b2b' });
 }
@@ -600,6 +603,38 @@ ${related('english-test.html')}`;
   return layout({ path: 'english-test.html', title: 'Тест на рівень англійської онлайн — English Office', description: 'Безкоштовний тест на рівень англійської: 25 питань, рекомендований час 20 хвилин, миттєвий результат. Рівень Speaking визначимо на демо-уроці.', body: html, jsonld: [crumbsLd('english-test.html', 'Тест з англійської')], audience: 'b2c' });
 }
 
+/* ------------------------------------------------------------------ напрями («мета навчання») */
+function goalSwitch(group, currentSlug) {
+  const g = GOAL_GROUPS[group];
+  return `
+<section class="section section--tight gsw" aria-label="${esc(g.title)}">
+  <div class="container">
+    <div class="gsw__bar">
+      <div class="gsw__head">
+        <p class="gsw__k">${esc(g.title)}</p>
+        <a class="gsw__all" href="${g.parent}">${icon('arrow-left', 'icon icon--sm')}<span>${esc(g.parentLabel)}: усі програми</span></a>
+      </div>
+      <nav class="gsw__nav" aria-label="${esc(g.title)}">
+        <ul class="gsw__list">${g.items.map((i) => `<li><a class="gsw__link" href="${i.slug}.html"${i.slug === currentSlug ? ' aria-current="page"' : ''}>${esc(i.label)}</a></li>`).join('')}</ul>
+      </nav>
+    </div>
+  </div>
+</section>`;
+}
+
+function goalPages() {
+  const out = {};
+  for (const [slug, { group, item }] of Object.entries(GOAL_PAGES)) {
+    const g = GOAL_GROUPS[group];
+    const path = `${slug}.html`;
+    out[path] = composePage(slug, {
+      name: slug, path, art: g.art, crumb: item.crumb, source: slug, noChips: true,
+      parent: { href: g.parent, label: g.parentLabel }, switcher: goalSwitch(group, slug),
+    });
+  }
+  return out;
+}
+
 /* ------------------------------------------------------------------ export */
 export function innerPages() {
   const pages = {};
@@ -624,6 +659,7 @@ export function innerPages() {
   pages['teachers.html'] = teachersPage();
   pages['blog.html'] = blogPage();
   pages['english-test.html'] = englishTestPage();
+  Object.assign(pages, goalPages());
   return pages;
 }
 

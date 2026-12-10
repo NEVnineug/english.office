@@ -4,10 +4,11 @@ import { icon } from './icons.mjs';
 import { SITE } from './content.mjs';
 import { esc, img, cta, clean, stripTags } from './lib.mjs';
 import { doodle } from './doodles.mjs';
+import { localizeLinks } from './goals.mjs';
 
 /* ------------------------------------------------------------------ data */
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
-export const loadPage = (name) => read(`./data/pages/${name}.json`);
+export const loadPage = (name) => localizeLinks(read(`./data/pages/${name}.json`));
 // «викладає з 2012 року» → «викладає з 2012»: прибираємо слово «року» після року в описах викладачів.
 const noRoku = (v) => (typeof v === 'string' ? v.replace(/(\d{4})\s+року/g, '$1')
   : Array.isArray(v) ? v.map(noRoku)
@@ -31,6 +32,7 @@ export function rich(html = '') {
     .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '')
     .replace(/<h3>(\s|<br\/?>)*<\/h3>/g, '')
     .replace(/<strong>\s*<\/strong>/g, '')
+    .replace(/<(\/?)h[4-6]>/g, '<$1h3>')
     .replace(/<p>(\s|<br\/?>)*<\/p>/g, '')
     .replace(/<a href="(https?:[^"]+)">/g, (m, href) => `<a href="${href}" target="_blank" rel="noopener">`)
     .replace(/<a>([^<]*)<\/a>/g, '$1')
@@ -184,7 +186,7 @@ export function goalsSection(block, { title, id = nextId('goals'), source = 'goa
     ${tabsUi(tabs, { name: 'goal', vertical: true, labelledby: id, panelExtra: (t) => `
       <div class="tabs__actions">
         ${cta('Запис на демо-урок', { source, note: `Мета: ${stripTags(t.raw)}`, cls: 'btn--primary' })}
-        ${t.more ? `<a class="link-more" href="${esc(t.more)}"${isExternal(t.more) ? ' target="_blank" rel="noopener"' : ''}>Детальніше про програму ${icon('arrow-up-right', 'icon icon--sm')}</a>` : ''}
+        ${t.more ? `<a class="link-more" href="${esc(t.more)}"${isExternal(t.more) ? ' target="_blank" rel="noopener"' : ''}>Детальніше про програму ${icon(isExternal(t.more) ? 'arrow-up-right' : 'arrow-right', 'icon icon--sm')}</a>` : ''}
       </div>` })}
   </div>
 </section>`;
@@ -647,7 +649,10 @@ export const SHOWCASE = [
 
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
-export function teacherShowcase(slugs = SHOWCASE, { labelledby = 'teachers-title' } = {}) {
+// Усі викладачі: спершу добірка для вітрини, далі решта в порядку сайту.
+export const SHOWCASE_ALL = () => [...SHOWCASE, ...TEACHERS.map((t) => t.slug).filter((sl) => !SHOWCASE.includes(sl))];
+
+export function teacherShowcase(slugs = SHOWCASE_ALL(), { labelledby = 'teachers-title' } = {}) {
   const list = slugs.map((sl) => TEACHERS.find((t) => t.slug === sl)).filter(Boolean);
   const tabs = list.map((t) => {
     const progs = t.programs.map((x) => clean(x));
@@ -662,15 +667,13 @@ export function teacherShowcase(slugs = SHOWCASE, { labelledby = 'teachers-title
           <div class="tshow__media">${img(t.img, teacherAlt(t), 480, 382)}</div>
           <div class="tshow__level"><span>Рівень англійської</span><ol class="lvl lvl--sm" aria-label="Рівень викладача за шкалою CEFR">${LEVELS.map((l) => `<li${l === t.level ? ' class="is-on" aria-current="true"' : ''}>${l}</li>`).join('')}</ol></div>
           <a class="btn btn--ghost btn--block tshow__profile" href="teachers.html#${esc(t.slug)}"><span>Повний профіль</span>${icon('arrow-right', 'icon icon--sm')}</a>
+          ${cta('Записатися до викладача', { title: 'Запис на демо-урок', source: 'home-teacher', note: `Бажаний викладач: ${t.name} (${t.slug})`, cls: 'btn--primary btn--block tshow__enroll' })}
         </div>
         <div class="tshow__body">
           <h3 class="tshow__name">${esc(t.name)}</h3>
           ${t.quote ? `<blockquote class="tshow__quote">${icon('quote', 'icon')}<p>${esc(clean(t.quote))}</p></blockquote>` : ''}
           <dl class="tshow__facts">${facts.map((k) => `<div><dt>${k}</dt><dd>${esc(clean(t.info[k]))}</dd></div>`).join('')}</dl>
           ${shown.length ? `<ul class="tshow__chips" aria-label="Що викладає">${shown.map((x) => `<li>${esc(x)}</li>`).join('')}${rest > 0 ? `<li class="more">+${rest}</li>` : ''}</ul>` : ''}
-          <div class="tshow__actions">
-            ${cta('Записатися до викладача', { title: 'Запис на демо-урок', source: 'home-teacher', note: `Бажаний викладач: ${t.name} (${t.slug})`, cls: 'btn--primary' })}
-          </div>
         </div>
       </article>`,
     };

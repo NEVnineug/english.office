@@ -237,6 +237,35 @@
     });
   });
 
+  /* ------------------------------------------------ стрічка аватарів викладачів: горизонтальний скрол + стрілки */
+  $$('.tabs--avatars').forEach((root) => {
+    const list = $('.tabs__list', root);
+    const strip = document.createElement('div');
+    strip.className = 'tshow-strip';
+    list.parentNode.insertBefore(strip, list);
+    strip.appendChild(list);
+    const mk = (dir, label) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `tshow-strip__btn tshow-strip__btn--${dir < 0 ? 'prev' : 'next'}`;
+      b.setAttribute('aria-label', label);
+      b.tabIndex = -1;
+      b.innerHTML = '<svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + (dir < 0 ? 'M15 6l-6 6 6 6' : 'm9 6 6 6-6 6') + '"/></svg>';
+      b.addEventListener('click', () => list.scrollBy({ left: dir * list.clientWidth * 0.75, behavior: reduceMotion ? 'auto' : 'smooth' }));
+      strip.appendChild(b);
+      return b;
+    };
+    mk(-1, 'Попередні викладачі');
+    mk(1, 'Наступні викладачі');
+    const sync = () => {
+      strip.classList.toggle('has-prev', list.scrollLeft > 4);
+      strip.classList.toggle('has-next', list.scrollLeft < list.scrollWidth - list.clientWidth - 4);
+    };
+    list.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+  });
+
   /* ------------------------------------------------ reveal on scroll + counters */
   const animateCount = (el) => {
     const end = Number(el.dataset.count);

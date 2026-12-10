@@ -44,12 +44,19 @@ docs/                готовий сайт (GitHub Pages)
 
 ### Сторінки
 
-Головна (корпоративна англійська) і 21 внутрішня сторінка. Усі зроблені в стилістиці головної й наповнені реальним контентом з englishoffice.ua (тексти, ціни, FAQ, кейси, викладачі):
+Головна (корпоративна англійська), 21 внутрішня сторінка і 23 сторінки «мети навчання». Усі зроблені в стилістиці головної й наповнені реальним контентом з englishoffice.ua (тексти, ціни, FAQ, кейси, викладачі):
 
 - корпоративне: `poland`, `europe`, `testing`, `trainings`
 - курси: `speaking`, `exams`, `business`, `general`, `kids`, `study-poland`, `study-europe`, `gift`
 - студентам: `pricing`, `payment`, `terms`, `english-test`
 - школа: `about`, `teachers`, `blog`, `contacts`
+- мета навчання (з перемикачем між напрямами; групи й старі адреси — у `src/goals.mjs`):
+  - професії: `english-for-it`, `-economists`, `-engineers`, `-marketers`, `-bankers`, `-lawyers`
+  - іспити: `exam-ielts`, `-toefl`, `-cae`, `-fce`, `-pet`, `-nmt`
+  - рівні: `english-from-zero`, `-beginners`, `-basic`, `-speaking`, `-with-native`, `-advanced`
+  - школярі: `kids-general`, `-cambridge`, `-ielts`, `-toefl`, `-nmt`
+
+Посилання на старі адреси цих сторінок в усіх JSON автоматично замінюються на локальні (`localizeLinks` у `src/goals.mjs`).
 
 Ціни: гривні; для сторінок Польщі — злоті, для Європи — євро (так їх показує поточний сайт).
 На englishoffice.ua ведуть такі посилання: сторінки рівнів (Beginner…Advanced), статті блогу, онлайн-тест рівня (працює на сервері поточного сайту), онлайн-платформа й вакансії.
