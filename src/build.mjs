@@ -10,6 +10,7 @@ import { esc, img, cta } from './lib.mjs';
 import { BUILD, stats, clientsMarquee, testingBand, leadSection, layout } from './layout.mjs';
 import { priceMatrix, loadPage, findBlock, TEACHERS, TEACHER_ADV, casesSection, teacherShowcase } from './sections.mjs';
 import { innerPages } from './inner.mjs';
+import { blogPages } from './blog.mjs';
 import { doodle } from './doodles.mjs';
 
 const CORP_PRICE = findBlock(loadPage('corporate'), 'price').data;
@@ -309,6 +310,7 @@ cpSync(join(ROOT, 'src', 'scripts', 'main.js'), join(DIST, 'assets', 'js', 'main
 const pages = {
   'index.html': indexPage(),
   ...innerPages(),
+  ...blogPages(),
   'thanks.html': thanksPage(),
   '404.html': notFoundPage(),
 };

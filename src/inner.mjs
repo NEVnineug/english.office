@@ -20,13 +20,13 @@ const firstSentence = (html) => {
 };
 
 // SEO-опис зі сторінки-джерела: без емодзі, не довше 200 символів.
-const seoDescription = (d) => {
+export const seoDescription = (d) => {
   let t = clean(String(d || '').replace(/[⭐⚡❗✅☑⏩➤?]/g, ' · ')).replace(/(\s·\s*)+/g, ' · ').replace(/^ · | · $/g, '');
   if (t.length <= 200) return t;
   const cut = t.slice(0, 200);
   return cut.slice(0, Math.max(cut.lastIndexOf(' · '), cut.lastIndexOf('. '), 120)).replace(/[ ·.,]+$/, '') + '.';
 };
-const seoTitle = (t) => {
+export const seoTitle = (t) => {
   const full = clean(t).replace(/\s*\|\s*/g, ' — ').replace(/Школа англійської мови EnglishOffice|EnglishOffice$/i, 'English Office');
   if (full.length <= 70) return full;
   // Довгі SEO-заголовки з CMS (дубльовані ключі через « - », «, ») скорочуємо до першої фрази.
@@ -50,7 +50,7 @@ function sectionsOf(page) {
   return out;
 }
 
-const crumbsLd = (path, name, parent = null) => ({
+export const crumbsLd = (path, name, parent = null) => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
@@ -61,7 +61,7 @@ const crumbsLd = (path, name, parent = null) => ({
 });
 
 /* ------------------------------------------------------------------ hero */
-function heroInner({ crumb, eyebrow = '', title, lead = '', chips = [], chipsLabel = '', promo = null, price = null, priceHref = '', primary = 'Запис на демо-урок', primaryTitle = 'Запис на демо-урок', source, aside = '', secondary = 'phone', art = '', parent = null }) {
+export function heroInner({ crumb, eyebrow = '', title, lead = '', chips = [], chipsLabel = '', promo = null, price = null, priceHref = '', primary = 'Запис на демо-урок', primaryTitle = 'Запис на демо-урок', source, aside = '', secondary = 'phone', art = '', parent = null }) {
   const long = stripTags(title).length > 46;
   const promoBtn = promo && promo.desc ? `
       <button type="button" class="promo" data-lead="${esc(primaryTitle)}" data-source="${esc(source)}-promo" data-note="Акція: ${esc(clean(promo.title))} — ${esc(clean(promo.desc))}">
@@ -115,6 +115,33 @@ function heroInner({ crumb, eyebrow = '', title, lead = '', chips = [], chipsLab
 </div>`;
 }
 
+/* ------------------------------------------------------------------ «Про курс»: унікальний вступ сторінки напряму */
+function introSection(html, { art, title = 'Про курс', source }) {
+  const h = rich(html);
+  const parts = h.split(/(?=<p>|<ul>|<ol>|<h3>)/).map((x) => x.trim()).filter((x) => stripTags(x).trim());
+  if (!parts.length) return '';
+  const [first, ...rest] = parts;
+  const restHtml = rest.join('');
+  const long = stripTags(restHtml).length > 700;
+  const id = nextId('intro');
+  return `
+<section class="section intro-sec" aria-labelledby="${id}">
+  <div class="container intro">
+    <div class="intro__side">
+      <p class="eyebrow">${esc(title)}</p>
+      <h2 class="h2 intro__title" id="${id}">Що ви отримаєте</h2>
+      ${art ? doodle(art, { cls: 'intro__art', delay: 150 }) : ''}
+      ${cta('Запис на демо-урок', { source: `${source}-intro`, cls: 'btn--primary' })}
+    </div>
+    <div class="intro__main">
+      <div class="intro__lead">${first.replace(/^<p>|<\/p>$/g, '')}</div>
+      ${restHtml ? `<div class="intro__more prose"${long ? ` id="${id}-more" data-collapsible` : ''}>${restHtml}</div>
+      ${long ? `<button type="button" class="seo__toggle intro__toggle" aria-expanded="false" aria-controls="${id}-more" data-collapse-toggle><span>Читати ще</span>${icon('chevron-down', 'icon icon--sm')}</button>` : ''}` : ''}
+    </div>
+  </div>
+</section>`;
+}
+
 /* ------------------------------------------------------------------ generic course / corporate page */
 const STEP_RE = /почати|старту|записатися|купити|розпочати|записатись/i;
 
@@ -145,6 +172,8 @@ function composePage(name, cfg) {
     primary: cfg.primary || 'Запис на демо-урок', primaryTitle: cfg.primaryTitle || 'Запис на демо-урок', source: cfg.source,
   }));
   if (cfg.switcher) body.push(cfg.switcher);
+  const introText = cfg.intro ? all.find((x) => x.type === 'text' && !x.title && stripTags(x.html).length > 300) : null;
+  if (introText) body.push(introSection(introText.html, { art: cfg.art, source: cfg.source }));
 
   let faqItems = null;
   for (const s of all) {
@@ -152,6 +181,7 @@ function composePage(name, cfg) {
     const title = s.title ? esc(clean(s.title + (s.sub && s.title.endsWith(',') ? ' ' + s.sub : ''))) : '';
     switch (s.type) {
       case 'text':
+        if (s === introText) break;
         texts.push({ title: s.title, html: s.html });
         break;
       case 'row':
@@ -423,12 +453,59 @@ ${related('payment.html')}`;
 }
 
 /* ------------------------------------------------------------------ terms */
+// Розкладає текст умов на знижки та тематичні групи правил (текст оригіналу, лише перегруповано).
+const TERMS_GROUPS = [
+  { key: 'pay', title: 'Оплата', ic: 'card', re: /^Оплата/i },
+  { key: 'cancel', title: 'Перенесення, пропуски і скасування', ic: 'calendar', re: /скасуван|перенесен|пропуск|заморо|не відбулись|припинення/i },
+  { key: 'platform', title: 'Платформа і матеріали', ic: 'laptop', re: /платформ|Матеріали/i },
+  { key: 'data', title: 'Контакти, фото і відео', ic: 'mail', re: /Контактні дані/i },
+];
+function termsPanel(html, label) {
+  const paras = [...html.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => clean(stripTags(m[1])).replace(/\s+/g, ' ').trim()).filter(Boolean);
+  let heading = '';
+  let note = '';
+  const tiers = [];
+  const groups = Object.fromEntries(TERMS_GROUPS.map((g) => [g.key, []]));
+  for (const t of paras) {
+    const d = t.match(/^-?\s*(.+?)\s*[–-]\s*знижка\s*(\d+%)/i);
+    if (d) { tiers.push({ cond: d[1].replace(/;$/, ''), pct: d[2] }); continue; }
+    const body = t.replace(/^\d+\.\s*/, '');
+    if (/^Діє система знижок/i.test(body)) { note = (body.match(/\((.+)\)/) || [])[1] || ''; continue; }
+    if (/^Порядок розрахунків/i.test(body)) continue;
+    if (!/^\d+\./.test(t) && /навчання|форма/i.test(t) && t.length < 60) { heading = t; continue; }
+    const g = TERMS_GROUPS.find((x) => x.re.test(body)) || TERMS_GROUPS[0];
+    groups[g.key].push(body.replace(/;$/, '.'));
+  }
+  const tierHtml = tiers.length ? `
+      <div class="terms__disc">
+        <div class="terms__disc-head"><span class="terms__ic">${icon('coins')}</span><h3 class="terms__h">Знижки</h3></div>
+        <ul class="terms__tiers">${tiers.map((x) => `<li class="terms__tier"><strong>−${esc(x.pct)}</strong><span>${esc(x.cond.charAt(0).toUpperCase() + x.cond.slice(1))}</span></li>`).join('')}</ul>
+        ${note ? `<p class="terms__note">Важливо: ${esc(note.replace(/^важливо\s*-\s*/i, ''))}.</p>` : ''}
+      </div>` : '';
+  const card = (g) => `
+          <div class="terms__group terms__group--${g.key}">
+            <div class="terms__disc-head"><span class="terms__ic">${icon(g.ic)}</span><h3 class="terms__h">${g.title}</h3></div>
+            <ul class="terms__rules">${groups[g.key].map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
+          </div>`;
+  const has = (k) => groups[k].length;
+  const by = (keys) => TERMS_GROUPS.filter((g) => keys.includes(g.key) && has(g.key)).map(card).join('');
+  const left = tierHtml + by(['pay', 'data']);
+  const right = by(['cancel', 'platform']);
+  return `
+    <div class="terms">
+      <p class="terms__title">${esc(heading || (label === 'Корпоратив' ? 'Корпоративне навчання' : label))}</p>
+      <div class="terms__grid">
+        <div class="terms__col">${left}</div>
+        <div class="terms__col">${right}</div>
+      </div>
+    </div>`;
+}
 function termsPage() {
   const page = loadPage('terms');
   const faq = page.blocks.find((b) => b.type === 'faq');
   const btn = page.blocks.find((b) => b.type === 'button');
   const why = page.blocks.find((b) => b.type === 'why');
-  const tabs = faq.items.map((f) => ({ label: esc(clean(f.q)), html: `<div class="prose prose--doc">${rich(f.html)}</div>` }));
+  const tabs = faq.items.map((f) => ({ label: esc(clean(f.q)), html: termsPanel(f.html, clean(f.q)) }));
   const html = `
 ${heroInner({ crumb: 'Умови надання послуг', eyebrow: 'Студентам', title: 'Умови надання послуг', lead: 'Умови оплати, перенесення та скасування занять для індивідуального, групового та корпоративного навчання.', source: 'terms', primary: 'Поставити питання', primaryTitle: 'Питання щодо умов навчання',
     aside: `<div class="pay-card"><span class="pay-card__ic">${icon('card')}</span><p class="pay-card__title">Оплатити online</p><p>Оплачуючи навчання, ви погоджуєтесь з умовами надання послуг.</p><a class="btn btn--accent btn--lg btn--block" href="${esc(btn.href)}" target="_blank" rel="noopener"><span>${esc(btn.text)}</span><span class="btn__icon">${icon('arrow-up-right')}</span></a></div>` })}
@@ -648,10 +725,10 @@ function goalPages() {
   for (const [slug, { group, item }] of Object.entries(GOAL_PAGES)) {
     const g = GOAL_GROUPS[group];
     const path = `${slug}.html`;
-    const common = { path, art: g.art, crumb: item.crumb, source: slug, parent: { href: g.parent, label: g.parentLabel }, switcher: goalSwitch(group, slug) };
+    const common = { path, art: item.art || g.art, crumb: item.crumb, source: slug, parent: { href: g.parent, label: g.parentLabel }, switcher: goalSwitch(group, slug) };
     out[path] = item.kind === 'packages'
       ? packagesPage(slug, { ...common, ...TESTING_CFG })
-      : composePage(slug, { ...common, name: slug, noChips: true, rows: item.rows, audience: item.audience });
+      : composePage(slug, { ...common, name: slug, noChips: true, intro: true, rows: item.rows, audience: item.audience });
   }
   return out;
 }
@@ -677,7 +754,6 @@ export function innerPages() {
   pages['contacts.html'] = contactsPage();
   pages['about.html'] = aboutPage();
   pages['teachers.html'] = teachersPage();
-  pages['blog.html'] = blogPage();
   pages['english-test.html'] = englishTestPage();
   Object.assign(pages, goalPages());
   return pages;

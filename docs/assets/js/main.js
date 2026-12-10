@@ -395,6 +395,61 @@
     fromHash();
   }
 
+  /* ------------------------------------------------ блог: рубрики, пошук, «показати ще» */
+  const bf = $('[data-bfilter]');
+  if (bf) {
+    const PAGE = 12;
+    const posts = $$('[data-bposts] > .bpost');
+    const btns = $$('[data-bcat]', bf);
+    const search = $('[data-bsearch]', bf);
+    const more = $('[data-bmore]');
+    const empty = $('[data-bempty]');
+    const status = $('[data-bstatus]');
+    const cats = btns.map((b) => b.dataset.bcat).filter(Boolean);
+    let cat = '';
+    let limit = PAGE;
+    const apply = () => {
+      const q = search.value.trim().toLowerCase();
+      const match = posts.filter((p) => (!cat || p.dataset.cat === cat) && (!q || p.dataset.q.includes(q)));
+      posts.forEach((p) => { p.hidden = true; });
+      match.slice(0, limit).forEach((p) => { p.hidden = false; });
+      more.hidden = match.length <= limit;
+      empty.hidden = match.length > 0;
+      status.textContent = match.length ? `Показано ${Math.min(limit, match.length)} з ${match.length}` : '';
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bcat === cat)));
+    };
+    const setCat = (c, push) => {
+      cat = cats.includes(c) ? c : '';
+      limit = PAGE;
+      if (push) history.replaceState(null, '', cat ? `#${cat}` : location.pathname);
+      apply();
+    };
+    btns.forEach((b) => b.addEventListener('click', () => setCat(b.dataset.bcat, true)));
+    search.addEventListener('input', () => { limit = PAGE; apply(); });
+    more.addEventListener('click', () => {
+      const firstNew = posts.filter((p) => p.hidden)[0];
+      limit += PAGE;
+      apply();
+      firstNew?.querySelector('a')?.focus({ preventScroll: true });
+    });
+    window.addEventListener('hashchange', () => setCat(location.hash.slice(1), false));
+    setCat(location.hash.slice(1), false);
+  }
+
+  /* ------------------------------------------------ зміст статті: активний розділ */
+  const toc = $$('.art-toc a');
+  if (toc.length && 'IntersectionObserver' in window) {
+    const map = new Map(toc.map((a) => [a.getAttribute('href').slice(1), a]));
+    const to = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        toc.forEach((a) => a.classList.remove('is-active'));
+        map.get(en.target.id)?.classList.add('is-active');
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    map.forEach((a, id) => { const el = document.getElementById(id); if (el) to.observe(el); });
+  }
+
   /* ------------------------------------------------ mobile CTA bar */
   const mobileBar = $('[data-mobile-bar]');
   let leadInView = false;

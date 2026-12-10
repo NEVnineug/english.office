@@ -36,6 +36,7 @@ src/
   assets/            шрифти, зображення (команда, логотипи клієнтів, ілюстрації, блог)
 tools/
   import_from_site.py  імпорт контенту з HTML-сторінок englishoffice.ua у src/data/pages/*.json
+  import_blog.py       імпорт усіх статей блогу у src/data/blog/*.json (+ прев'ю й фото авторів)
   prepare_assets.py    одноразове витягування графіки з PDF-макету
   serve.mjs            локальний сервер
   check.mjs            автоматична перевірка збірки
@@ -44,7 +45,7 @@ docs/                готовий сайт (GitHub Pages)
 
 ### Сторінки
 
-Головна (корпоративна англійська), 21 внутрішня сторінка і 23 сторінки «мети навчання». Усі зроблені в стилістиці головної й наповнені реальним контентом з englishoffice.ua (тексти, ціни, FAQ, кейси, викладачі):
+Головна (корпоративна англійська), 21 внутрішня сторінка, 23 сторінки «мети навчання», 10 сторінок курсів і груп у Польщі та Європі і блог (418 статей). Разом 474 сторінки. Усі зроблені в стилістиці головної й наповнені реальним контентом з englishoffice.ua (тексти, ціни, FAQ, кейси, викладачі):
 
 - корпоративне: `poland`, `europe`, `testing`, `trainings`
 - курси: `speaking`, `exams`, `business`, `general`, `kids`, `study-poland`, `study-europe`, `gift`
@@ -55,11 +56,16 @@ docs/                готовий сайт (GitHub Pages)
   - іспити: `exam-ielts`, `-toefl`, `-cae`, `-fce`, `-pet`, `-nmt`
   - рівні: `english-from-zero`, `-beginners`, `-basic`, `-speaking`, `-with-native`, `-advanced`
   - школярі: `kids-general`, `-cambridge`, `-ielts`, `-toefl`, `-nmt`
+- Польща: `poland-adults`, `poland-kids` (з картками груп), `poland-cambridge`, `poland-ielts`, `poland-matura`, `poland-egzamin-8`, `poland-testing`
+- Європа: `europe-adults`, `europe-kids` (з картками груп), `europe-testing`
+- блог: `blog.html` (фільтр за рубриками, пошук, «Показати ще») і `blog-<slug>.html` для кожної статті (зміст, автор, час читання, схожі статті)
 
 Посилання на старі адреси цих сторінок в усіх JSON автоматично замінюються на локальні (`localizeLinks` у `src/goals.mjs`).
 
 Ціни: гривні; для сторінок Польщі — злоті, для Європи — євро (так їх показує поточний сайт).
-На englishoffice.ua ведуть такі посилання: сторінки рівнів (Beginner…Advanced), статті блогу, онлайн-тест рівня (працює на сервері поточного сайту), онлайн-платформа й вакансії.
+На englishoffice.ua веде лише онлайн-тест рівня (`/tests/`): він працює на сервері поточного сайту. Картинки всередині статей блогу підтягуються з englishoffice.ua/uploads; прев'ю статей і фото авторів збережено локально.
+
+**Оновити блог:** `python3 tools/import_blog.py <тека-кешу>`, потім `npm run build`.
 
 **Оновити контент сторінки:** збережіть її HTML з englishoffice.ua (з cookie `currency=UAH`, для Польщі — `PLN`, для Європи — `EUR`) і виконайте `python3 tools/import_from_site.py page.html > src/data/pages/<назва>.json`, потім `npm run build`.
 
